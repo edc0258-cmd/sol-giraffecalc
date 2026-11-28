@@ -27,7 +27,7 @@ button{font:700 14px "Noto Sans KR",sans-serif;min-height:38px;padding:0 14px;bo
 button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
 button{white-space:nowrap}
 button:disabled{opacity:.5;cursor:not-allowed}
-input[type=text]{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:9px;min-height:40px;padding:0 10px;width:100%}
+input[type=text],input[type=search],.memhead select{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:9px;min-height:40px;padding:0 10px;width:100%}
 .scroll{overflow-x:auto}
 table{width:100%;border-collapse:collapse;font-size:15px}
 th,td{padding:8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
@@ -38,8 +38,28 @@ td.id{font-variant-numeric:tabular-nums;color:var(--mute);font-size:14px;white-s
 .role input{width:18px;height:18px;margin:0;accent-color:var(--acc)}
 .role:has(input:checked){border-color:var(--acc);background:light-dark(#ece9ff,#24203b)}
 .add{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--card);border-radius:12px;padding:14px;margin-top:14px}
+.memhead{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;margin-bottom:10px}
+.memhead h2{margin:0}
+.foldbtn{all:unset;display:inline-flex;align-items:center;gap:10px;cursor:pointer;font:inherit;color:inherit}
+.foldbtn .cnt{font:500 16px "Noto Sans KR",sans-serif;color:var(--mute)}
+.foldbtn .chev{width:11px;height:11px;border-right:3px solid currentColor;border-bottom:3px solid currentColor;transform:rotate(45deg);margin:0 4px 6px;transition:transform .2s}
+.foldbtn[aria-expanded=true] .chev{transform:rotate(-135deg);margin-bottom:-4px}
+.foldbtn:focus-visible{outline:3px solid var(--acc);outline-offset:4px;border-radius:6px}
+#memSec.folded .memhead>:not(h2),#memSec.folded .add,#memSec.folded #aErr,#memSec.folded #mem tr:not(.adm){display:none}
+#memSec.folded #mem tr.adm{display:table-row}
+#blkSec.folded #blk{display:none}
+#blkSec h2{margin:0}
+.add+.small.err:empty{display:none}
+.rqh .bts{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.rqh button.ghost{background:transparent;color:var(--mute);border:1px solid var(--line)}
+.memhead input{flex:1 1 240px;max-width:360px;min-height:40px}
+.memhead select{margin-left:auto;min-height:40px;width:auto;padding:0 32px 0 12px;font-size:15px;cursor:pointer}
+.memhead .small{white-space:nowrap}
+#mem tr.off{display:none}
 .req{display:grid;gap:8px;margin-top:6px}
-.req div{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--card);border-radius:10px;padding:10px 12px}
+.req>div{display:grid;gap:10px;background:var(--card);border-radius:10px;padding:10px 12px}
+.req .rqh{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.req .rqr{display:flex;flex-wrap:wrap;gap:6px}
 .files{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-top:10px}
 .file{background:var(--card);border-radius:12px;padding:16px;display:grid;gap:8px}
 .file b{font-size:17px}
@@ -64,17 +84,22 @@ td.id{font-variant-numeric:tabular-nums;color:var(--mute);font-size:14px;white-s
 <style id="dh-site">@font-face{font-family:"DHsite";src:url("fonts/do-hyeon-site.woff2") format("woff2");font-display:block}</style>
 </head>
 <body>
-<nav class="sitenav"><div class="in"><a class="home" href="./">기린서버 생활 계산기</a><a href="enhance.html">강화 기대값</a><a href="market.html" data-need="member">요리 재료 거래소</a><a href="cooking.html" data-need="요리사">요리</a><a href="alchemy.html" data-need="연금술사">연금술</a><a href="admin.html" data-need="운영자" aria-current="page">운영자</a></div></nav>
+<nav class="sitenav"><div class="in"><a class="home" href="./">기린서버 생활 계산기</a><a href="enhance.html">강화 기대값</a><a href="market.html" data-need="member">재료 거래소</a><a href="cooking.html" data-need="요리사">요리</a><a href="alchemy.html" data-need="연금술사">연금술</a><a href="admin.html" data-need="운영자" aria-current="page">운영자</a></div></nav>
 <header class="band top"><div class="wrap">
-  <h1>운영자 페이지</h1>
-  <p>마을 명단에 사람을 넣고 마크 닉네임과 권한을 정해요. 농부는 작물, 어부는 물고기 판매 글을 올리고, 요리사는 재료를 사고 요리 계산기를, 연금술사는 연금술 계산기를 쓸 수 있어요.</p>
+  <h1>운영자 페이지<span class="ver" style="font:500 14px/1 'Noto Sans KR',system-ui,sans-serif;opacity:.7;margin-left:10px;vertical-align:baseline;white-space:nowrap;letter-spacing:0">Ver.1.0.0</span></h1>
 </div></header>
 <div id="gate"></div>
 <div id="app" hidden>
 <section class="band"><div class="wrap">
-  <h2>마을 명단</h2>
-  <p class="small" style="margin:0 0 12px">권한 칸을 누르면 바로 저장돼요. 이름과 마크 닉네임은 고친 뒤 칸 밖을 누르면 저장돼요. 판매 글에는 여기서 정한 마크 닉네임이 들어가요.</p>
-  <div class="scroll"><table><thead><tr><th style="width:15%">이름</th><th style="width:15%">마크 닉네임</th><th>디스코드 ID</th><th>권한</th><th></th></tr></thead><tbody id="mem"></tbody></table></div>
+  <h2>계산기 파일</h2>
+  <div class="files" id="files"></div>
+</div></section>
+<section class="band"><div class="wrap">
+  <h2>신규 유저</h2>
+  <div class="req" id="req"></div>
+</div></section>
+<section class="band" id="memSec"><div class="wrap">
+  <div class="memhead"><h2><button type="button" class="foldbtn" data-sec="mem" aria-expanded="true">마을 인원<span class="chev" aria-hidden="true"></span></button></h2><input type="search" id="mq" placeholder="이름 · 마크 닉네임 · 디스코드 ID 검색" aria-label="마을 인원 검색" autocomplete="off"><span class="small" id="mcnt"></span><select id="mr" aria-label="권한별 보기"><option value="">모든 권한</option></select></div>
   <form class="add" id="addF">
     <input type="text" id="aId" inputmode="numeric" placeholder="디스코드 ID (숫자)" aria-label="디스코드 ID" required>
     <input type="text" id="aName" maxlength="20" placeholder="이름 (알아보기 쉽게)" aria-label="이름">
@@ -83,23 +108,18 @@ td.id{font-variant-numeric:tabular-nums;color:var(--mute);font-size:14px;white-s
     <div class="roles" id="aRoles" style="grid-column:1/-1"></div>
   </form>
   <p class="small err" id="aErr" role="alert"></p>
+  <div class="scroll"><table><thead><tr><th style="width:15%">이름</th><th style="width:15%">마크 닉네임</th><th>디스코드 ID</th><th>권한</th><th></th></tr></thead><tbody id="mem"></tbody></table></div>
 </div></section>
-<section class="band"><div class="wrap">
-  <h2>로그인했지만 명단에 없는 사람</h2>
-  <p class="small" style="margin:0">거래소에 로그인해 본 사람 중 아직 명단에 없는 사람이에요. 마을 사람이 맞으면 추가하세요.</p>
-  <div class="req" id="req"></div>
-</div></section>
-<section class="band"><div class="wrap">
-  <h2>계산기 파일</h2>
-  <p class="small" style="margin:0">연금술·요리 계산기는 공개 사이트가 아니라 여기 비공개 저장소에 올려 둬요. 받은 alchemy.html, cooking.html 파일을 올리세요. 계산기를 고치면 같은 이름으로 다시 올리면 돼요.</p>
-  <div class="files" id="files"></div>
+<section class="band" id="blkSec"><div class="wrap">
+  <h2><button type="button" class="foldbtn" data-sec="blk" aria-expanded="false">권한 없음 <span class="cnt" id="blkCnt"></span><span class="chev" aria-hidden="true"></span></button></h2>
+  <div class="req" id="blk"></div>
 </div></section>
 </div>
 <div id="toast" role="status"></div>
 <script>
 {
 const A=window.Auth,sb=A&&A.sb,$=id=>document.getElementById(id),esc=A?A.esc:s=>s;
-const ROLES=['농부','어부','요리사','연금술사','운영자'];
+const ROLES=['농부','어부','광부','목수','요리사','연금술사','운영자'];
 const FILES=[['alchemy.html','연금술 계산기'],['cooking.html','요리 계산기']];
 let members=[];
 const toast=(t,bad)=>{const e=$('toast');e.textContent=t;e.style.background=bad?'var(--warn)':'';e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2600)};
@@ -108,7 +128,22 @@ const roleBoxes=(sel,key)=>ROLES.map(r=>`<label class="role"><input type="checkb
 const myId=()=>A.info().discordId;
 
 function drawMembers(){
-  $('mem').innerHTML=members.length?members.map(m=>`<tr><td><input type="text" value="${esc(m.name||'')}" data-name="${esc(m.discord_id)}" maxlength="20" aria-label="이름"></td><td><input type="text" value="${esc(m.mc_name||'')}" data-mc="${esc(m.discord_id)}" maxlength="16" placeholder="미지정" aria-label="마크 닉네임" autocomplete="off"></td><td class="id">${esc(m.discord_id)}${m.discord_id===myId()?' (나)':''}</td><td><div class="roles">${roleBoxes(m.roles||[],m.discord_id)}</div></td><td>${m.discord_id===myId()?'':`<button type="button" class="ghost" data-del="${esc(m.discord_id)}">빼기</button>`}</td></tr>`).join(''):'<tr><td colspan="5" class="small">아직 명단이 비어 있어요.</td></tr>';
+  $('mem').innerHTML=members.length?[...members].sort((a,b)=>((b.roles||[]).includes('운영자'))-((a.roles||[]).includes('운영자'))).map(m=>`<tr data-id="${esc(m.discord_id)}"${(m.roles||[]).includes('운영자')?' class="adm"':''}><td><input type="text" value="${esc(m.name||'')}" data-name="${esc(m.discord_id)}" maxlength="20" aria-label="이름"></td><td><input type="text" value="${esc(m.mc_name||'')}" data-mc="${esc(m.discord_id)}" maxlength="16" placeholder="미지정" aria-label="마크 닉네임" autocomplete="off"></td><td class="id">${esc(m.discord_id)}${m.discord_id===myId()?' (나)':''}</td><td><div class="roles">${roleBoxes(m.roles||[],m.discord_id)}</div></td><td>${m.discord_id===myId()?'':`<button type="button" class="ghost" data-del="${esc(m.discord_id)}">빼기</button>`}</td></tr>`).join(''):'<tr><td colspan="5" class="small">아직 명단이 비어 있어요.</td></tr>';
+  filterMembers();
+}
+// 검색: 이름·마크 닉네임·디스코드 ID (대소문자 무시, 한글은 초성만 써도 찾아요) + 권한별 보기
+const CHO='ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
+const cho=t=>[...t].map(c=>{const k=c.charCodeAt(0)-0xAC00;return k>=0&&k<11172?CHO[Math.floor(k/588)]:c}).join('');
+function filterMembers(){
+  const q=$('mq').value.trim().toLowerCase().replace(/\s+/g,''),r=$('mr').value,onlyCho=q&&[...q].every(c=>CHO.includes(c));let n=0;
+  for(const tr of $('mem').querySelectorAll('tr[data-id]')){
+    const m=members.find(x=>x.discord_id===tr.dataset.id);if(!m)continue;
+    const hay=[m.name||'',m.mc_name||'',m.discord_id].map(x=>x.toLowerCase().replace(/\s+/g,''));
+    const okQ=!q||hay.some(h=>h.includes(q))||(onlyCho&&hay.some(h=>cho(h).includes(q)));
+    const rs=m.roles||[],okR=!r||(r==='-'?!rs.length:rs.includes(r));
+    tr.classList.toggle('off',!(okQ&&okR));if(okQ&&okR)n++;
+  }
+  $('mcnt').textContent=q||r?`${n}명 / 전체 ${members.length}명`:`전체 ${members.length}명`;
 }
 async function loadMembers(){
   const {data,error}=await sb.from('members').select('*').order('added_at',{ascending:true});
@@ -117,7 +152,13 @@ async function loadMembers(){
 async function loadReq(){
   const {data,error}=await sb.rpc('pending_users');
   const L=error?[]:(data||[]);
-  $('req').innerHTML=error?`<p class="small err">${esc(friendly(error))}</p>`:L.length?L.map(u=>`<div><span><b>${esc(u.name||'이름 없음')}</b> <span class="small">${esc(u.discord_id)}</span></span><button type="button" data-addreq="${esc(u.discord_id)}" data-nm="${esc(u.name||'')}">명단에 추가</button></div>`).join(''):'<p class="small">없어요.</p>';
+  $('req').innerHTML=error?`<p class="small err">${esc(friendly(error))}</p>`:L.length?L.map(u=>`<div><div class="rqh"><span><b>${esc(u.name||'이름 없음')}</b> <span class="small">${esc(u.discord_id)}</span></span><span class="bts"><button type="button" class="ghost" data-block="${esc(u.discord_id)}" data-nm="${esc(u.name||'')}">권한 없음</button><button type="button" data-addreq="${esc(u.discord_id)}" data-nm="${esc(u.name||'')}">명단에 추가</button></span></div><div class="rqr" aria-label="부여할 역할">${roleBoxes([])}</div></div>`).join(''):'<p class="small">없어요.</p>';
+}
+// 권한 없음: 마을 사람이 아닌 사용자. 신규 유저 목록에 다시 뜨지 않고, 공개 계산기(강화 기대값)만 써요.
+async function loadBlocked(){
+  const {data,error}=await sb.rpc('blocked_users');const L=error?[]:(data||[]);
+  $('blkCnt').textContent=error?'':`(${L.length}명)`;
+  $('blk').innerHTML=error?`<p class="small err">${esc(friendly(error))}</p>`:L.length?L.map(u=>`<div><div class="rqh"><span><b>${esc(u.name||'이름 없음')}</b> <span class="small">${esc(u.discord_id)}${u.added_at?' · '+new Date(u.added_at).toLocaleDateString('ko-KR')+' 이동':''}</span></span><span class="bts"><button type="button" class="ghost" data-unblock="${esc(u.discord_id)}">신규 유저로 되돌리기</button><button type="button" data-addblk="${esc(u.discord_id)}" data-nm="${esc(u.name||'')}">명단에 추가</button></span></div><div class="rqr" aria-label="부여할 역할">${roleBoxes([])}</div></div>`).join(''):'<p class="small">없어요.</p>';
 }
 async function loadFiles(){
   const {data,error}=await sb.storage.from('pages').list('',{limit:100});
@@ -129,10 +170,17 @@ async function addMember(id,name,roles,mc){
   if(!/^\d{15,21}$/.test(id))return '디스코드 ID는 15~21자리 숫자예요.';
   const {error}=await sb.from('members').insert({discord_id:id,name:name||null,mc_name:mc||null,roles});
   if(error)return friendly(error);
-  await Promise.all([loadMembers(),loadReq()]);return '';
+  await Promise.all([loadMembers(),loadReq(),loadBlocked()]);return '';
 }
 
+// 접기: 마을 인원은 기본 펼침(접어도 운영자는 계속 보임), 권한 없음은 기본 접힘. 브라우저에 기억해요.
+let FOLD={mem:false,blk:true};try{FOLD={...FOLD,...JSON.parse(localStorage.getItem('admin-fold')||'{}')}}catch(e){}
+const applyFold=()=>{for(const k of ['mem','blk']){$(k+'Sec').classList.toggle('folded',!!FOLD[k]);const b=document.querySelector(`.foldbtn[data-sec="${k}"]`);if(b)b.setAttribute('aria-expanded',!FOLD[k])}};
 function wire(){
+  applyFold();
+  for(const b of document.querySelectorAll('.foldbtn[data-sec]'))b.addEventListener('click',()=>{FOLD[b.dataset.sec]=!FOLD[b.dataset.sec];try{localStorage.setItem('admin-fold',JSON.stringify(FOLD))}catch(e){}applyFold()});
+  $('mr').innerHTML='<option value="">모든 권한</option>'+ROLES.map(r=>`<option>${r}</option>`).join('')+'<option value="-">권한 없음</option>';
+  $('mq').addEventListener('input',filterMembers);$('mr').addEventListener('change',filterMembers);
   $('aRoles').innerHTML=roleBoxes([]);
   $('addF').onsubmit=async e=>{e.preventDefault();$('aErr').textContent='';
     const roles=[...$('aRoles').querySelectorAll('input:checked')].map(i=>i.dataset.r);
@@ -146,7 +194,7 @@ function wire(){
       const roles=ROLES.filter(r=>r===t.dataset.r?t.checked:(m.roles||[]).includes(r));
       const {error}=await sb.from('members').update({roles}).eq('discord_id',m.discord_id);
       if(error){t.checked=!t.checked;toast(friendly(error),1);return}
-      m.roles=roles;toast(`${m.name||m.discord_id}: ${roles.length?roles.join('·'):'권한 없음'}`);
+      m.roles=roles;{const tr=t.closest('tr');if(tr)tr.classList.toggle('adm',roles.includes('운영자'))}toast(`${m.name||m.discord_id}: ${roles.length?roles.join('·'):'권한 없음'}`);
     }else if(t.dataset.mc){
       const v=t.value.trim(),m=members.find(x=>x.discord_id===t.dataset.mc);
       const {error}=await sb.from('members').update({mc_name:v||null}).eq('discord_id',t.dataset.mc);
@@ -154,16 +202,30 @@ function wire(){
       if(m)m.mc_name=v||null;toast(v?`마크 닉네임을 ${v}(으)로 정했어요. 판매 중인 글에도 바로 반영돼요.`:'마크 닉네임을 지웠어요.');
     }else if(t.dataset.name){
       const {error}=await sb.from('members').update({name:t.value.trim()||null}).eq('discord_id',t.dataset.name);
+      if(!error){const m=members.find(x=>x.discord_id===t.dataset.name);if(m)m.name=t.value.trim()||null}
       toast(error?friendly(error):'이름을 저장했어요.',!!error);
     }
+  });
+  $('blk').addEventListener('click',async e=>{
+    const u=e.target.closest('[data-unblock]');if(u){u.disabled=true;const {error}=await sb.rpc('unblock_user',{p_id:u.dataset.unblock});
+      if(error){u.disabled=false;toast(friendly(error),1);return}toast('신규 유저로 되돌렸어요.');loadReq();loadBlocked();return}
+    const b=e.target.closest('[data-addblk]');if(!b)return;b.disabled=true;
+    const roles=[...b.closest('.req>div').querySelectorAll('.rqr input:checked')].map(i=>i.dataset.r);
+    const err=await addMember(b.dataset.addblk,b.dataset.nm,roles);if(err){b.disabled=false;toast(err,1);return}
+    await sb.rpc('unblock_user',{p_id:b.dataset.addblk});await loadBlocked();
+    toast(`마을 인원에 추가했어요${roles.length?' ('+roles.join('·')+')':''}.`);
   });
   $('mem').addEventListener('click',async e=>{const b=e.target.closest('[data-del]');if(!b)return;
     if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent='한 번 더 누르면 빼기';setTimeout(()=>{b.dataset.armed='';b.textContent='빼기'},2500);return}
     const {error}=await sb.from('members').delete().eq('discord_id',b.dataset.del);
-    if(error){toast(friendly(error),1);return}toast('명단에서 뺐어요.');loadMembers();loadReq();
+    if(error){toast(friendly(error),1);return}toast('명단에서 뺐어요.');loadMembers();loadReq();loadBlocked();
   });
-  $('req').addEventListener('click',async e=>{const b=e.target.closest('[data-addreq]');if(!b)return;b.disabled=true;
-    const err=await addMember(b.dataset.addreq,b.dataset.nm,[]);if(err){b.disabled=false;toast(err,1)}else toast('명단에 추가했어요. 위 명단에서 마크 닉네임과 권한을 정해 주세요.');
+  $('req').addEventListener('click',async e=>{const k=e.target.closest('[data-block]');if(k){k.disabled=true;
+      const {error}=await sb.rpc('block_user',{p_id:k.dataset.block,p_name:k.dataset.nm||null});
+      if(error){k.disabled=false;toast(friendly(error),1);return}toast(`${k.dataset.nm||k.dataset.block}: 권한 없음으로 옮겼어요.`);loadReq();loadBlocked();return}
+    const b=e.target.closest('[data-addreq]');if(!b)return;b.disabled=true;
+    const roles=[...b.closest('.req>div').querySelectorAll('.rqr input:checked')].map(i=>i.dataset.r);
+    const err=await addMember(b.dataset.addreq,b.dataset.nm,roles);if(err){b.disabled=false;toast(err,1)}else toast(`마을 인원에 추가했어요${roles.length?' ('+roles.join('·')+')':''}. 위 명단에서 마크 닉네임을 정해 주세요.`);
   });
   $('files').addEventListener('change',async e=>{const t=e.target;if(!t.dataset.file)return;const f=t.files[0];t.value='';if(!f)return;
     const txt=await f.text();
@@ -178,7 +240,7 @@ async function init(){
   if(!A)return;
   await A.ready;
   if(!sb){$('gate').innerHTML='<p class="small" style="text-align:center;padding:40px 16px">config.js에 Supabase 주소와 키를 넣어야 운영자 페이지를 쓸 수 있어요.</p>';return}
-  const show=async()=>{const ok=A.gate($('gate'),'운영자','운영자 페이지');$('app').hidden=!ok;if(ok){$('gate').innerHTML='';await Promise.all([loadMembers(),loadReq(),loadFiles()])}};
+  const show=async()=>{const ok=A.gate($('gate'),'운영자','운영자 페이지');$('app').hidden=!ok;if(ok){$('gate').innerHTML='';await Promise.all([loadMembers(),loadReq(),loadBlocked(),loadFiles()])}};
   wire();await show();A.onChange(show);
 }
 init();

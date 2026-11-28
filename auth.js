@@ -6,7 +6,7 @@
   const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const ROLE_PAGE={'요리사':'요리 계산기','연금술사':'연금술 계산기','운영자':'운영자 페이지'};
   const nameOf=u=>{const m=(u&&u.user_metadata)||{};return (m.custom_claims&&m.custom_claims.global_name)||m.full_name||m.name||'디스코드 사용자'};
-  let info={configured:!!sb,user:null,member:false,roles:[],admin:false,discordId:'',name:'',mcName:''};
+  let info={configured:!!sb,user:null,member:false,roles:[],admin:false,discordId:'',name:'',mcName:'',memberName:''};
   const subs=[];
 
   function can(need,i=info){
@@ -19,10 +19,10 @@
     if(!sb)return info;
     const {data}=await sb.auth.getSession();
     const user=data&&data.session?data.session.user:null;
-    const n={configured:true,user,member:false,roles:[],admin:false,discordId:'',name:user?nameOf(user):'',mcName:''};
+    const n={configured:true,user,member:false,roles:[],admin:false,discordId:'',name:user?nameOf(user):'',mcName:'',memberName:''};
     if(user){
       const {data:d,error}=await sb.rpc('my_info');
-      if(!error&&d){n.member=!!d.member;n.roles=Array.isArray(d.roles)?d.roles:[];n.admin=n.roles.includes('운영자');n.discordId=d.discord_id||'';n.mcName=d.mc_name||''}
+      if(!error&&d){n.member=!!d.member;n.roles=Array.isArray(d.roles)?d.roles:[];n.admin=n.roles.includes('운영자');n.discordId=d.discord_id||'';n.mcName=d.mc_name||'';n.memberName=d.name||''}
     }
     info=n;return info;
   }
@@ -31,7 +31,7 @@
 
   const css=`.sitenav .in>*{flex:none}.sitenav a[data-need]{display:none}.sitenav a[data-need].ok{display:flex}
 .sn-auth{margin-left:auto;display:flex;align-items:center;gap:8px;padding-left:12px;white-space:nowrap;color:#c9c4d6;font-size:14px}
-.sn-auth b{color:#fff}.sn-auth .rl{font-size:12px;color:#f2c14e}
+.sn-auth b{color:#fff}.sn-auth .sl{color:#8f89a0;margin:0 -2px}.sn-auth b.mc{color:#f2c14e}.sn-auth .rl{font-size:12px;color:#f2c14e}
 .sn-auth button{font:700 13px "Noto Sans KR",sans-serif;min-height:32px;padding:0 12px;border-radius:8px;border:0;cursor:pointer;background:#5865F2;color:#fff}
 .sn-auth button.out{background:transparent;color:#c9c4d6;border:1px solid #4a4560}
 .agate{max-width:560px;margin:clamp(24px,6vw,64px) auto;padding:28px 24px;border-radius:16px;text-align:center;background:light-dark(#f3f1f6,#1c1a22);color:light-dark(#1b1820,#f0edf4);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif}
@@ -56,8 +56,8 @@
     const box=document.querySelector('.sitenav .in');if(!box||!sb)return;
     let w=box.querySelector('.sn-auth');if(!w){w=document.createElement('span');w.className='sn-auth';box.appendChild(w)}
     if(info.user){
-      const r=info.roles.filter(x=>x!=='운영자');
-      w.innerHTML=`<b>${esc(info.mcName||info.name)}</b>${info.admin?'<span class="rl">운영자</span>':r.length?`<span class="rl">${esc(r.join('·'))}</span>`:''}<button type="button" class="out">로그아웃</button>`;
+      const nm=info.memberName||info.name;  // 이름(운영자가 정한 이름, 없으면 디스코드 이름) / 마크 닉네임
+      w.innerHTML=`<b>${esc(nm)}</b>${info.mcName?`<span class="sl">/</span><b class="mc">${esc(info.mcName)}</b>`:''}<button type="button" class="out">로그아웃</button>`;
       w.querySelector('button').onclick=logout;
     }else{
       w.innerHTML='<button type="button">디스코드 로그인</button>';

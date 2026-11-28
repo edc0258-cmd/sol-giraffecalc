@@ -27,6 +27,8 @@ a.card:focus-visible{outline:3px solid var(--c);outline-offset:3px}
 .card p{margin:0;color:var(--mute);font-size:15px}
 .card ul{margin:4px 0 0;padding-left:1.1em;font-size:14px;color:var(--mute)}
 .card .go{margin-top:auto;padding-top:8px;font-weight:700;color:var(--c)}
+/* 설명 없는 바로가기 카드: 같은 줄 강화 기대값 카드 높이에 다 맞추지 않고 빈칸을 절반쯤만 */
+@media(min-width:540px){.card:not(.enh){align-self:start;min-height:192px}}
 .enh{--c:light-dark(#4b3fd1,#9d8cff)}.alc{--c:light-dark(#7a1d45,#e07aa6)}.cook{--c:light-dark(#b4531a,#f0a065)}.mkt{--c:light-dark(#1f7a55,#5fd0a0)}.adm{--c:light-dark(#4a4560,#b9b2cc)}
 footer{padding:0 max(5vw,16px) 40px;color:var(--mute);font-size:13px}
 </style>
@@ -45,9 +47,9 @@ footer{padding:0 max(5vw,16px) 40px;color:var(--mute);font-size:13px}
 <style id="dh-site">@font-face{font-family:"DHsite";src:url("fonts/do-hyeon-site.woff2") format("woff2");font-display:block}</style>
 </head>
 <body>
-<nav class="sitenav"><div class="in"><a class="home" href="./">기린서버 생활 계산기</a><a href="enhance.html">강화 기대값</a><a href="market.html" data-need="member">요리 재료 거래소</a><a href="cooking.html" data-need="요리사">요리</a><a href="alchemy.html" data-need="연금술사">연금술</a><a href="admin.html" data-need="운영자">운영자</a></div></nav>
+<nav class="sitenav"><div class="in"><a class="home" href="./">기린서버 생활 계산기</a><a href="enhance.html">강화 기대값</a><a href="market.html" data-need="member">재료 거래소</a><a href="cooking.html" data-need="요리사">요리</a><a href="alchemy.html" data-need="연금술사">연금술</a><a href="admin.html" data-need="운영자">운영자</a></div></nav>
 <header class="top"><div class="wrap">
-  <h1>기린서버 생활 계산기</h1>
+  <h1>기린서버 생활 계산기<span class="ver" style="font:500 14px/1 'Noto Sans KR',system-ui,sans-serif;opacity:.7;margin-left:10px;vertical-align:baseline;white-space:nowrap;letter-spacing:0">Ver.1.0.0</span></h1>
   <p>강화 기대값은 열어놨습니다! 마을 인원은 로그인하면 더 많은 기능을 사용하실 수 있어요.</p>
 </div></header>
 <main><div class="wrap grid">
@@ -58,28 +60,16 @@ footer{padding:0 max(5vw,16px) 40px;color:var(--mute);font-size:13px}
     <span class="go">계산하러 가기 →</span>
   </a>
   <a class="card mkt" href="market.html" data-need="member">
-    <h2>요리 재료 거래소</h2>
-    <p>농부·어부가 올린 작물·물고기를 요리사가 원하는 만큼 골라 사는 마을 거래소</p>
-    <ul><li>한 글에 여러 품목, 낱개·세트·셜커 단위</li><li>품목별로 원하는 수량만 부분 구매</li><li>마을 명단에 있는 사람만 이용</li></ul>
-    <span class="go">재료 사러 가기 →</span>
+    <h2>재료 거래소</h2>
+    <span class="go">거래소로 이동 →</span>
   </a>
   <a class="card cook" href="cooking.html" data-need="요리사">
-    <h2>요리</h2>
-    <p>요리 재료비, 장보기 목록, 등급별 기대 수익</p>
-    <ul><li>요리사 권한 필요</li><li>숙련도·식칼 강화·손질 반영</li><li>재료 손실 방지 기대 원가</li><li>시간당 순수익</li></ul>
-    <span class="go">계산하러 가기 →</span>
+    <h2>요리 계산기</h2>
+    <span class="go">계산기로 이동 →</span>
   </a>
   <a class="card alc" href="alchemy.html" data-need="연금술사">
-    <h2>연금술</h2>
-    <p>비약 재료비, 장보기 목록, 등급별 기대 수익</p>
-    <ul><li>연금술사 권한 필요</li><li>숙련도·막자 강화·가루 반영</li><li>유저/상점 판매 시간당 수익</li><li>광물 대체 비교</li></ul>
-    <span class="go">계산하러 가기 →</span>
-  </a>
-  <a class="card adm" href="admin.html" data-need="운영자">
-    <h2>운영자</h2>
-    <p>마을 명단과 요리사·연금술사 권한, 계산기 파일 관리</p>
-    <ul><li>로그인 요청한 사람 바로 추가</li><li>농부·어부·요리사·연금술사 권한</li><li>계산기 파일 올리기</li></ul>
-    <span class="go">관리하러 가기 →</span>
+    <h2>연금술 계산기</h2>
+    <span class="go">계산기로 이동 →</span>
   </a>
   <div class="lock" id="lock"></div>
 </div></main>
@@ -91,9 +81,8 @@ function draw(){
   const A=window.Auth;if(!A)return;const i=A.info();
   cards.forEach(c=>c.classList.toggle('ok',A.can(c.dataset.need)));
   let h='';
-  if(i.configured&&!i.user)h='<b>마을 사람이신가요?</b><br>디스코드로 로그인하면 요리 재료 거래소를 쓸 수 있고, 요리사·연금술사는 자기 계산기도 볼 수 있어요.<br><button type="button" id="lk">디스코드로 로그인</button>';
+  if(i.configured&&!i.user)h='<b>마을 사람이신가요?</b><br>디스코드로 로그인하면 재료 거래소 등 더 많은 기능을 쓸 수 있어요.<br><button type="button" id="lk">디스코드로 로그인</button>';
   else if(i.configured&&!i.member)h='<b>아직 마을 명단에 없어요.</b><br>아래 디스코드 ID를 운영자에게 보내 명단에 추가해 달라고 해 주세요. 추가된 뒤 새로고침하면 더 많은 기능이 열려요.'+(i.discordId?`<div class="myid"><b>${A.esc(i.discordId)}</b><button type="button" id="cpid" data-v="${A.esc(i.discordId)}">복사</button></div>`:'');
-  else if(i.configured&&!i.roles.includes('요리사')&&!i.roles.includes('연금술사')&&!i.admin)h='<b>요리·연금술 계산기</b><br>요리사나 연금술사 권한이 있으면 여기에 계산기가 나와요. 필요하면 운영자에게 요청해 주세요.';
   lock.innerHTML=h;lock.classList.toggle('ok',!!h);
   const b=document.getElementById('lk');if(b)b.onclick=A.login;
   const c=document.getElementById('cpid');if(c)c.onclick=async()=>{try{await navigator.clipboard.writeText(c.dataset.v);c.textContent='복사됨'}catch(e){c.textContent='복사 실패'}setTimeout(()=>c.textContent='복사',1400)};
