@@ -1,4 +1,4 @@
-// 기린서버 생활 계산기 — 공통 로그인·권한 처리
+// 기린서버 생활 계산기 — 공통 로그인·권한 처리 · auth.js 1.1.0 (버전 표시 없는 파일: 바꿀 때 이 숫자를 올림)
 (()=>{
   if(window.Auth&&window.Auth.__v){const n=()=>window.Auth.nav();document.readyState==='loading'?document.addEventListener('DOMContentLoaded',n,{once:true}):n();return}
   const cfg=window.SB_CONFIG||{};
