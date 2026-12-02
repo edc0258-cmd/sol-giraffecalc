@@ -62,6 +62,9 @@ button:disabled{opacity:.5;cursor:wait}
 ul{padding-left:1.2em;margin:0;color:var(--mute);font-size:14px}li{margin:4px 0}
 .sign{color:var(--mute);font-size:13px;text-align:right;margin-top:24px}
 a{color:var(--acc)}
+.fx td{white-space:normal}.fx td:first-child{white-space:nowrap}
+.fx .up{color:var(--acc);font-weight:700}.fx .new{color:var(--acc);font-weight:700}.fx .same{color:var(--mute)}
+@media(max-width:600px){.fx th,.fx td{padding:7px 5px;font-size:13px}.fx td:first-child{white-space:normal}}
 @media(max-width:600px){.row{grid-template-columns:3.8em minmax(0,1fr) 6.8em;font-size:13px}.grid2{grid-template-columns:minmax(0,1fr)}}
 </style>
 <style id="sitenav-css">
@@ -81,12 +84,13 @@ a{color:var(--acc)}
 <body>
 <nav class="sitenav"><div class="in"><a class="home" href="./">기린서버 생활 계산기</a><a href="enhance.html" aria-current="page">강화 기대값</a><a href="market.html" data-need="member">재료 거래소</a><a href="cooking.html" data-need="요리사">요리</a><a href="alchemy.html" data-need="연금술사">연금술</a><a href="admin.html" data-need="운영자">운영자</a></div></nav>
 <div class="band">
-  <h1>강화 기대값 계산기<span class="ver" style="font:500 14px/1 'Noto Sans KR',system-ui,sans-serif;opacity:.7;margin-left:10px;vertical-align:baseline;white-space:nowrap;letter-spacing:0">Ver.1.0.1</span></h1>
+  <h1>강화 기대값 계산기<span class="ver" style="font:500 14px/1 'Noto Sans KR',system-ui,sans-serif;opacity:.7;margin-left:10px;vertical-align:baseline;white-space:nowrap;letter-spacing:0">Ver.1.1.0</span></h1>
   <p class="sub">기린서버 생활 도구(낚싯대·괭이·도끼·식칼·곡괭이·막자) 강화에 평균적으로 드는 쿠키·정수·보조 아이템 계산. 확정 돌파(누적 정수)와 하락까지 반영. 수치 출처: <a href="https://giraffemc.com/wiki/life/enhance">기린 위키 강화 문서</a></p>
 
   <div class="top">
     <form class="card" id="f" onsubmit="return false">
-      <div class="grid2">
+      <label>도구<select id="tool"><option>낚싯대</option><option>괭이</option><option>도끼</option><option>식칼</option><option>곡괭이</option><option>막자</option></select></label>
+      <div class="grid2" style="margin-top:12px">
         <label>현재 단계<select id="from"></select></label>
         <label>목표 단계<select id="to"></select></label>
       </div>
@@ -100,17 +104,19 @@ a{color:var(--acc)}
       </fieldset>
       <fieldset><legend>정수 구하기</legend>
         <div class="grid2">
+          <label>보유 정수 (개)<input id="essHave" type="number" min="0" step="1" value="0"></label>
           <label>방식<select id="essMode"><option value="craft">직접 제작</option><option value="buy">구매 (시세)</option></select></label>
           <label id="essBuyL">정수 시세 (쿠키)<input id="essPrice" type="number" min="0" value="10000"></label>
+          <label class="cm">영혼석<select id="soulMode"><option value="buy">시세로 계산</option><option value="shard">조각 15개로 교환</option></select></label>
         </div>
-        <p class="hint">제작 1회: 조각 5 · 영혼석 1 · 에메랄드 5 · 쿠키 1,500, 성공 50% → 정수 1개당 평균 2회 제작.</p>
+        <p class="hint">제작 1회: 조각 5 · 영혼석 1 · 에메랄드 5 · 쿠키 1,500, 성공 50% → 정수 1개당 평균 2회 제작. 영혼석은 교환 상인 팀버에서 조각 15개 → 1개 교환 가능. 보유 정수는 먼저 쓰고, 모자란 만큼만 구하는 것으로 계산.</p>
       </fieldset>
       <fieldset><legend>시세 (쿠키 환산용, 모르면 0)</legend>
         <div class="grid2">
           <label>보호의 돌<input id="pProt" type="number" min="0" value="0"></label>
           <label>증폭석<input id="pAmp" type="number" min="0" value="0"></label>
           <label class="cm">조각<input id="pShard" type="number" min="0" value="0"></label>
-          <label class="cm">영혼석<input id="pSoul" type="number" min="0" value="0"></label>
+          <label class="cm" id="pSoulL">영혼석<input id="pSoul" type="number" min="0" value="0"></label>
           <label class="cm">에메랄드<input id="pEme" type="number" min="0" value="0"></label>
         </div>
       </fieldset>
@@ -118,14 +124,23 @@ a{color:var(--acc)}
 
     <div class="card res" id="res">
       <div class="lvl"><span class="pill" id="pill">+10</span><span id="route">+0 → +10 기대값</span></div>
-      <div><div class="big" id="total">-</div><p class="mats" style="margin-top:8px">쿠키 환산 총 기대 비용</p></div>
+      <div><div class="big" id="total">-</div><p class="mats" style="margin-top:8px" id="totalL">쿠키 환산 총 기대 비용</p></div>
       <div class="kpis" id="kpis"></div>
       <p class="mats" id="mats"></p>
+      <p class="mats" id="fxsum"></p>
       <div>
         <p class="mats" style="margin-bottom:6px">단계별 비용 비중 (재도전·하락 복구 포함)</p>
         <div class="bars" id="bars"></div>
       </div>
     </div>
+  </div>
+</div>
+
+<div class="band">
+  <h2 id="fxh">목표 단계에서 얻는 효과</h2>
+  <p class="sub" style="margin:0 0 12px">현재 단계와 목표 단계의 도구 효과 비교. 효과는 그 직업으로 도구를 손에 들었을 때만 적용. 출처: <a href="https://giraffemc.com/wiki/life/enhance/tool-effects">도구별 강화 효과</a></p>
+  <div class="scroll card" style="padding:6px 12px">
+    <table id="fx" class="fx"><thead><tr><th>효과</th><th id="fxA">현재</th><th id="fxB">목표</th><th>변화</th></tr></thead><tbody></tbody></table>
   </div>
 </div>
 
@@ -151,6 +166,9 @@ a{color:var(--acc)}
     <li>하락은 실패한 경우에 표의 확률로 1단계 하락. 파괴(소실)는 위키에 없어 미반영.</li>
     <li>증폭석은 성공 확률에 %p로 더해지고, 시도마다 1개 소모, 확정 돌파 시도에는 미사용으로 가정. 위키에 "1~10%"로만 나와 있어 실제 수치에 맞게 입력 필요.</li>
     <li>정수 제작 실패 시 재료는 모두 소멸로 가정.</li>
+    <li>보유 정수: 시도 1회에 정수 1개. 보유분을 먼저 쓰고 모자란 만큼만 구하는 것으로, 운이 나빠 보유분보다 더 쓰는 경우까지 확률로 따져 계산(필요 정수 평균에서 보유량을 그냥 빼지 않음). 남는 정수의 값은 비용에서 빼지 않음.</li>
+    <li>영혼석을 조각으로 교환하면 영혼석 1개 = 조각 15개 값으로 계산(교환 상인 팀버, 위키 강화 문서).</li>
+    <li>도구 효과는 위키 도구별 강화 효과 표 그대로. 강화 비용 계산에는 영향 없음.</li>
   </ul>
 </div>
 
@@ -167,7 +185,7 @@ $('from').innerHTML=opts(0,19,l=>`<option value="${l}">+${l}</option>`);
 $('to').innerHTML=opts(1,20,l=>`<option value="${l}">+${l}</option>`);
 $('prot').innerHTML='<option value="99">사용 안 함</option>'+opts(10,19,l=>`<option value="${l}">+${l} 시도부터</option>`);
 $('ampFrom').innerHTML=opts(0,19,l=>`<option value="${l}">+${l} 시도부터</option>`);
-const ids=['from','to','prot','amp','ampFrom','essMode','essPrice','pProt','pAmp','pShard','pSoul','pEme'];
+const ids=['tool','from','to','prot','amp','ampFrom','essHave','essMode','soulMode','essPrice','pProt','pAmp','pShard','pSoul','pEme'];
 const def={from:'0',to:'15',prot:'15',ampFrom:'10'};
 let saved={};try{saved=JSON.parse(localStorage.getItem('enh-calc')||'{}')}catch(e){}
 ids.forEach(k=>{const v=saved[k]??def[k];if(v!=null)$(k).value=v});
@@ -188,10 +206,15 @@ function read(){
   const essMode=$('essMode').value;
   $('essBuyL').style.display=essMode==='buy'?'':'none';
   document.querySelectorAll('.cm').forEach(e=>e.style.display=essMode==='craft'?'':'none');
-  const o={from,to,prot:+$('prot').value,amp:Math.min(10,num('amp')),ampFrom:+$('ampFrom').value,essMode,
+  const soulMode=$('soulMode').value;
+  if(essMode==='craft')$('pSoulL').style.display=soulMode==='shard'?'none':'';
+  const o={tool:$('tool').value,from,to,prot:+$('prot').value,amp:Math.min(10,num('amp')),ampFrom:+$('ampFrom').value,essMode,soulMode,
     essPrice:num('essPrice'),pProt:num('pProt'),pAmp:num('pAmp'),pShard:num('pShard'),pSoul:num('pSoul'),pEme:num('pEme')};
+  o.have=Math.floor(num('essHave'));
+  // 영혼석 1개 값: 교환이면 조각 15개
+  o.soulCookie=soulMode==='shard'?15*o.pShard:o.pSoul;
   // 정수 1개당 쿠키 환산: 직접 제작 = 평균 2회 제작
-  o.essCookie=essMode==='buy'?o.essPrice:2*(1500+5*o.pShard+o.pSoul+5*o.pEme);
+  o.essCookie=essMode==='buy'?o.essPrice:2*(1500+5*o.pShard+o.soulCookie+5*o.pEme);
   try{localStorage.setItem('enh-calc',JSON.stringify(Object.fromEntries(ids.map(k=>[k,$(k).value]))))}catch(e){}
   return o;
 }
@@ -217,6 +240,35 @@ function solve(o){
   return T;
 }
 const toCookie=(v,o)=>v[2]+v[1]*o.essCookie+v[3]*o.pProt+v[4]*o.pAmp;
+// 보유 정수 반영: 시도 1회 = 정수 1개. 필요 정수 N의 분포를 시도 단위로 따라가
+// used = Σ_{n<보유} P(N>n) = 보유 정수 중 평균적으로 쓰는 개수, done = P(N ≤ 보유)
+// 더 구할 정수 기대값 = E[N] − used (단순히 E[N] − 보유로 빼면 운 나쁜 경우가 빠져 적게 나옴)
+function haveCalc(o){
+  const k=o.have;if(k<=0)return{used:0,done:0,exact:true};
+  const W=14,LIM=200000;let dist=new Float64Array(20*W),used=0,n=0;
+  dist[o.from*W]=1;
+  const lv=Array.from({length:20},(_,L)=>lvlOpt(L,o));
+  let alive=1;
+  for(;n<k&&n<LIM;n++){
+    alive=0;for(let i=0;i<dist.length;i++)alive+=dist[i];
+    if(alive<1e-12){alive=0;break}
+    used+=alive;
+    const nx=new Float64Array(20*W);
+    const put=(L,c,q)=>{if(L<o.to)nx[L*W+c]+=q};
+    for(let L=0;L<o.to;L++){const x=lv[L];
+      for(let c=0;c<W;c++){const q=dist[L*W+c];if(!q)continue;
+        if(x.n>0&&c>=x.n){put(L+1,0,q);continue}
+        const f=1-x.p,dd=x.useProt?0:x.d;
+        put(L+1,0,q*x.p);
+        if(f>0){put(L-1,0,q*f*dd);put(L,x.n>0?Math.min(c+1,W-1):0,q*f*(1-dd))}
+      }}
+    dist=nx;
+  }
+  const fin=alive===0||n>=k;  // 끝까지 따라갔으면 정확한 값
+  alive=0;for(let i=0;i<dist.length;i++)alive+=dist[i];
+  if(alive<1e-9)alive=0;
+  return{used,done:1-alive,exact:fin};
+}
 
 let cur=null;
 function render(){
@@ -228,17 +280,52 @@ function render(){
   $('res').style.setProperty('--glow',g);
   $('pill').textContent='+'+o.to;
   $('route').textContent=`+${o.from} → +${o.to} 기대값`;
-  $('total').innerHTML=fmt(toCookie(tot,o))+'<small>쿠키</small>';
-  const k=[['기대 시도',fmt(tot[0])+'회'],['정수',fmt(tot[1])+'개'],['강화 쿠키',fmt(tot[2])],['보호의 돌',fmt(tot[3])+'개'],['증폭석',fmt(tot[4])+'개']];
+  const H=haveCalc(o),eb=Math.max(0,tot[1]-H.used);  // eb = 더 구할 정수 기대값
+  cur.H=H;
+  $('total').innerHTML=fmt(toCookie(tot,o)-H.used*o.essCookie)+'<small>쿠키</small>';
+  $('totalL').textContent=o.have>0?`쿠키 환산 총 기대 비용 (보유 정수 ${fmt(o.have)}개 사용 후)`:'쿠키 환산 총 기대 비용';
+  const pct=x=>x>=1?'100%':x*100>=99.95?'99.9% 이상':(x*100).toFixed(1)+'%';
+  const k=[['기대 시도',fmt(tot[0])+'회'],
+    o.have>0?['더 구할 정수 (전체 '+fmt(tot[1])+'개)',fmt(eb)+'개']:['정수',fmt(tot[1])+'개'],
+    ...(o.have>0?[['보유 정수로 끝날 확률',(H.exact?'':'약 ')+pct(H.done)]]:[]),
+    ['강화 쿠키',fmt(tot[2])],['보호의 돌',fmt(tot[3])+'개'],['증폭석',fmt(tot[4])+'개']];
   $('kpis').innerHTML=k.map(([a,b])=>`<div class="kpi"><b>${b}</b><span>${a}</span></div>`).join('');
   $('mats').textContent=o.essMode==='craft'
-    ?`정수 제작 재료 기대량: 조각 ${fmt(tot[1]*10)} · 영혼석 ${fmt(tot[1]*2)} · 에메랄드 ${fmt(tot[1]*10)} · 제작 쿠키 ${fmt(tot[1]*3000)}`
-    :`정수 ${fmt(tot[1])}개 × ${fmt(o.essPrice)}쿠키`;
+    ?(o.soulMode==='shard'
+      ?`정수 제작 재료 기대량: 조각 ${fmt(eb*40)} (영혼석 ${fmt(eb*2)}개 교환분 ${fmt(eb*30)} 포함) · 에메랄드 ${fmt(eb*10)} · 제작 쿠키 ${fmt(eb*3000)}`
+      :`정수 제작 재료 기대량: 조각 ${fmt(eb*10)} · 영혼석 ${fmt(eb*2)} · 에메랄드 ${fmt(eb*10)} · 제작 쿠키 ${fmt(eb*3000)}`)
+    :`정수 ${fmt(eb)}개 × ${fmt(o.essPrice)}쿠키`;
+  if(o.have>0)$('mats').textContent+=` · 보유 정수 평균 ${fmt(H.used)}개 사용, ${fmt(o.have-H.used)}개 남음`;
+  renderFx(o);
   const rows=[];let mx=0;
   for(let L=o.from;L<o.to;L++){const c=toCookie(T[L],o);rows.push([L,c]);mx=Math.max(mx,c)}
   $('bars').innerHTML=rows.map(([L,c])=>`<div class="row"><span>+${L}→${L+1}</span><div class="tr"><div class="fl" style="width:${Math.max(.5,c/mx*100)}%;background:${glow(L+1)}"></div></div><span class="v">${fmt(c)}</span></div>`).join('');
   $('tbl').tBodies[0].innerHTML=rows.map(([L,c])=>{const lo=lvlOpt(L,o);return `<tr><td>+${L}→+${L+1}</td><td>${(lo.p*100).toFixed(1)}%</td><td>${N[L]?N[L]+'회 실패 후':'없음'}</td><td>${D[L]?D[L]+'%'+(lo.useProt?' (보호)':''):'-'}</td><td>${C[L].toLocaleString('ko-KR')}</td><td>${fmt(T[L][0])}</td><td>${fmt(T[L][1])}</td><td>${fmt(T[L][3])}</td><td>${fmt(c)}</td></tr>`}).join('');
   $('simOut').innerHTML='';$('simMsg').textContent='';
+}
+// 도구별 강화 효과 (위키 도구별 강화 효과 표, 2026-12-02 확인)
+const TE={"낚싯대":{"k":["트리톤의 축복 확률","트리톤의 축복 최대 횟수","미끼 보관량","개척지 희귀 확률","기술 사용","떼 낚시 지속","쌍걸이 지속","기술 마나","기술 재사용","떼 낚시 기척 단축","떼 낚시 입질 단축","쌍걸이 확률"],"v":["+6.2%|1회|64개|+0.1%||||||||","+9.3%|1회|64개|+0.4%||||||||","+11.9%|1회|64개|+0.8%||||||||","+14.1%|1회|64개|+1.2%||||||||","+16.2%|1회|128개|+1.6%|가능|40초|40초|30|600초|+6.1%|+5.6%|+2%","+18%|1회|128개|+2.1%|가능|41초|41초|31|600초|+6.7%|+6.7%|+3.5%","+19.8%|1회|128개|+2.7%|가능|42초|42초|32|600초|+7.3%|+7.9%|+5.1%","+21.4%|1회|128개|+3.3%|가능|46초|46초|33|600초|+7.9%|+9.2%|+6.6%","+23%|1회|128개|+3.9%|가능|50초|50초|35|600초|+8.5%|+10.4%|+8.2%","+24.5%|1회|256개|+4.6%|가능|56초|56초|37|600초|+9.2%|+11.8%|+10.1%","+25.9%|1회|256개|+5.3%|가능|62초|62초|39|600초|+10.1%|+13.6%|+12.6%","+27.3%|1회|256개|+6%|가능|70초|70초|41|600초|+11%|+15.4%|+15.1%","+28.7%|1회|256개|+6.8%|가능|80초|80초|42|600초|+11.9%|+17.2%|+17.6%","+30%|1회|256개|+7.6%|가능|90초|90초|44|600초|+12.9%|+19%|+20.1%","+31.2%|1회|512개|+8.4%|가능|102초|102초|48|600초|+13.8%|+21%|+23.5%","+32.5%|1회|512개|+9.3%|가능|115초|115초|54|480초|+15%|+23.4%|+29.8%","+33.7%|1회|512개|+10.2%|가능|130초|130초|58|480초|+16.2%|+25.8%|+35.6%","+34.9%|1회|512개|+11.1%|가능|145초|145초|62|480초|+17.4%|+28.2%|+41.4%","+36%|1회|512개|+12%|가능|162초|162초|66|480초|+18.6%|+30.6%|+47.3%","+50%|3회|1280개|+18%|가능|180초|180초|70|480초|+20%|+33.3%|+55%"]},"괭이":{"k":["가이아의 축복 확률","가이아의 축복 최대 개수","씨앗 획득 확률","씨앗 보관량","개척지 희귀 확률","기술 사용","되뿌리기 지속","수확의 손길 지속","농부 기술 마나","농부 기술 재사용"],"v":["+6.2%|1개|+0.2%|96개|+0.1%|||||","+9.3%|1개|+0.8%|96개|+0.4%|||||","+11.9%|1개|+1.8%|96개|+0.8%|||||","+14.1%|1개|+3.1%|96개|+1.2%|||||","+16.2%|1개|+4.9%|216개|+1.6%|가능|10초|10초|11|180초","+18%|1개|+7%|216개|+2.1%|가능|11.3초|11.3초|11|168초","+19.8%|1개|+9.6%|216개|+2.7%|가능|12.6초|12.6초|11|159초","+21.4%|1개|+12.5%|216개|+3.3%|가능|13.9초|13.9초|12|149초","+23%|1개|+15.8%|216개|+3.9%|가능|15.1초|15.1초|12|141초","+24.5%|3개|+19.5%|432개|+4.6%|가능|16.7초|16.7초|13|133초","+25.9%|3개|+23.6%|432개|+5.3%|가능|18.6초|18.6초|14|126초","+27.3%|3개|+28.1%|432개|+6%|가능|20.5초|20.5초|15|118초","+28.7%|3개|+33%|432개|+6.8%|가능|22.5초|22.5초|15|110초","+30%|3개|+38.3%|432개|+7.6%|가능|24.4초|24.4초|16|103초","+31.2%|3개|+43.9%|768개|+8.4%|가능|26.4초|26.4초|17|99초","+32.5%|3개|+50%|768개|+9.3%|가능|28.7초|28.7초|19|93초","+33.7%|3개|+50%|768개|+10.2%|가능|31초|31초|21|87초","+34.9%|3개|+50%|768개|+11.1%|가능|33.4초|33.4초|22|82초","+36%|3개|+50%|768개|+12%|가능|35.7초|35.7초|24|76초","+50%|5개|+50%|1536개|+18%|가능|38초|38초|25|70초"]},"도끼":{"k":["고다마의 축복 확률","고다마의 축복 최대 개수","묘목 보관량","개척지 희귀 확률","기술 사용","되심기 지속","폴버니언 지속","목수 기술 마나","목수 기술 재사용"],"v":["+4.7%|1개|64개|+0.1%|||||","+7%|1개|64개|+0.4%|||||","+8.9%|1개|64개|+0.8%|||||","+10.6%|1개|64개|+1.2%|||||","+12.1%|1개|128개|+1.6%|가능|10초|10초|30|310초","+13.5%|1개|128개|+2.1%|가능|11.3초|11.3초|31|311.3초","+14.9%|1개|128개|+2.7%|가능|12.6초|12.6초|32|312.6초","+16%|1개|128개|+3.3%|가능|13.9초|13.9초|33|313.9초","+17.2%|1개|128개|+3.9%|가능|15.1초|15.1초|35|315.1초","+18.4%|1개|256개|+4.6%|가능|16.7초|16.7초|37|316.7초","+19.4%|1개|256개|+5.3%|가능|18.6초|18.6초|39|318.6초","+20.5%|1개|256개|+6%|가능|20.5초|20.5초|41|320.5초","+21.5%|1개|256개|+6.8%|가능|22.5초|22.5초|42|322.5초","+22.5%|1개|256개|+7.6%|가능|24.4초|24.4초|44|324.4초","+23.4%|1개|512개|+8.4%|가능|26.4초|26.4초|48|326.4초","+24.4%|1개|512개|+9.3%|가능|28.7초|28.7초|54|328.7초","+25.3%|1개|512개|+10.2%|가능|31초|31초|58|331초","+26.2%|1개|512개|+11.1%|가능|33.4초|33.4초|62|333.4초","+27%|1개|512개|+12%|가능|35.7초|35.7초|66|335.7초","+40%|2개|1024개|+18%|가능|38초|38초|70|338초"]},"식칼":{"k":["데메테르의 축복 확률","데메테르의 축복 개수","개척지 희귀 확률","기술 사용","즉시 완성 확률","즉시 완성 재료 생략","즉시 완성 지속","즉시 완성 재사용","연회 준비 확률","연회 준비 최대 개수","연회 준비 지속","연회 준비 재사용","요리사 기술 마나"],"v":["+2.3%|1개|+0.1%||||||||||","+3.4%|1개|+0.4%||||||||||","+4.4%|1개|+0.8%||||||||||","+5.2%|1개|+1.2%||||||||||","+5.9%|1개|+1.6%|가능|+0.9%|+0.8%|150초|450초|+1.1%|2개|150초|450초|30","+6.6%|1개|+2.1%|가능|+1.5%|+1.7%|160초|460초|+1.4%|2개|160초|460초|31","+7.3%|1개|+2.7%|가능|+2%|+2.5%|170초|470초|+1.8%|2개|170초|470초|32","+7.9%|1개|+3.3%|가능|+2.6%|+3.4%|180초|480초|+2.1%|2개|180초|480초|33","+8.4%|1개|+3.9%|가능|+3.2%|+4.2%|190초|490초|+2.4%|2개|190초|490초|35","+9%|1개|+4.6%|가능|+3.9%|+5.1%|220초|520초|+2.8%|2개|220초|520초|37","+9.5%|1개|+5.3%|가능|+4.8%|+5.9%|232초|532초|+3.3%|2개|232초|532초|39","+10%|1개|+6%|가능|+5.7%|+6.8%|244초|544초|+3.7%|2개|244초|544초|41","+10.5%|1개|+6.8%|가능|+6.5%|+7.6%|256초|556초|+4.2%|2개|256초|556초|43","+11%|1개|+7.6%|가능|+7.4%|+8.5%|268초|568초|+4.7%|2개|268초|568초|45","+11.5%|1개|+8.4%|가능|+8.4%|+9.3%|290초|590초|+5.3%|2개|290초|590초|50","+11.9%|1개|+9.3%|가능|+9.5%|+10.2%|307초|607초|+5.9%|3개|307초|607초|56","+12.3%|1개|+10.2%|가능|+10.7%|+11%|325초|625초|+6.5%|3개|325초|625초|60","+12.8%|1개|+11.1%|가능|+11.9%|+11.9%|342초|642초|+7.2%|3개|342초|642초|64","+13.2%|1개|+12%|가능|+13%|+13.2%|360초|660초|+7.9%|3개|360초|660초|68","+31.1%|1개|+18%|가능|+18.8%|+14%|480초|780초|+11.2%|4개|480초|780초|70"]},"곡괭이":{"k":["볼칸의 축복 확률","볼칸의 축복 최대 횟수","개척지 희귀 확률","기술 사용","폭풍 채굴 지속","연쇄 채광 지속","광부 기술 마나","광부 기술 재사용"],"v":["+6.2%|1번|+0.1%|||||","+9.3%|1번|+0.4%|||||","+11.9%|1번|+0.8%|||||","+14.1%|1번|+1.2%|||||","+16.2%|1번|+1.6%|가능|30초|30초|30|480초","+18%|1번|+2.1%|가능|33.9초|33.9초|31|480초","+19.8%|1번|+2.7%|가능|37.8초|37.8초|32|480초","+21.4%|1번|+3.3%|가능|41.7초|41.7초|33|480초","+23%|1번|+3.9%|가능|45.3초|45.3초|35|480초","+24.5%|1번|+4.6%|가능|50.1초|50.1초|37|480초","+25.9%|1번|+5.3%|가능|55.8초|55.8초|39|480초","+27.3%|1번|+6%|가능|61.5초|61.5초|41|480초","+28.7%|1번|+6.8%|가능|67.5초|67.5초|42|480초","+30%|1번|+7.6%|가능|73.2초|73.2초|44|480초","+31.2%|1번|+8.4%|가능|79.2초|79.2초|48|480초","+32.5%|1번|+9.3%|가능|86.1초|86.1초|54|384초","+33.7%|1번|+10.2%|가능|93초|93초|58|384초","+34.9%|1번|+11.1%|가능|100.2초|100.2초|62|384초","+36%|1번|+12%|가능|107.1초|107.1초|66|384초","+50%|3번|+18%|가능|114초|114초|70|384초"]},"막자":{"k":["정제","토트의 축복 확률","토트의 축복 개수","개척지 희귀 확률","농축","기술 사용","현자의 돌 확률","현자의 돌 지속","현자의 돌 재사용","증폭 시간","증폭 지속","증폭 재사용","연금술사 기술 마나"],"v":["+0.03|+2.6%|1병|+0.1%|||||||||","+0.1|+3.9%|1병|+0.4%|||||||||","+0.22|+5%|1병|+0.8%|||||||||","+0.4|+5.9%|1병|+1.2%|||||||||","+0.62|+6.7%|1병|+1.6%|+25%|가능|+29.3%|60초|360초|+2분|60초|360초|30","+0.9|+7.5%|1병|+2.1%|+25%|가능|+32.3%|76초|376초|+2분|76초|376초|31","+1.22|+8.2%|1병|+2.7%|+25%|가능|+35.2%|92초|392초|+2분|92초|392초|32","+1.6|+8.9%|1병|+3.3%|+25%|가능|+38.1%|108초|408초|+2분|108초|408초|33","+2.03|+9.6%|1병|+3.9%|+25%|가능|+41.1%|124초|424초|+2분|124초|424초|35","+2.5|+10.2%|1병|+4.6%|+50%|가능|+44%|140초|440초|+3분|140초|440초|37","+3.03|+10.8%|1병|+5.3%|+50%|가능|+46.9%|156초|456초|+3분|156초|456초|39","+3.6|+11.4%|1병|+6%|+50%|가능|+49.9%|172초|472초|+3분|172초|472초|41","+4.23|+11.9%|1병|+6.8%|+50%|가능|+52.8%|188초|488초|+3분|188초|488초|43","+4.9|+12.5%|1병|+7.6%|+50%|가능|+55.7%|204초|504초|+3분|204초|504초|45","+5.62|+13%|1병|+8.4%|+75%|가능|+58.7%|220초|520초|+4분|220초|520초|50","+6.4|+13.5%|1병|+9.3%|+75%|가능|+61.6%|236초|536초|+4분|236초|536초|56","+7.22|+14%|1병|+10.2%|+75%|가능|+64.5%|252초|552초|+4분|252초|552초|60","+8.1|+14.5%|1병|+11.1%|+75%|가능|+67.5%|268초|568초|+4분|268초|568초|64","+9.03|+15%|1병|+12%|+75%|가능|+70.4%|284초|584초|+4분|284초|584초|68","+10|+34.2%|1병|+18%|+100%|가능|+100%|300초|600초|+5분|300초|600초|70"]}};
+// 단계별 효과 값: 0단계는 효과 없음
+const fxAt=(t,L)=>L<1?TE[t].k.map(()=>''):TE[t].v[L-1].split('|');
+const numOf=s=>{const m=/^([+\-]?)([\d.]+)(\D*)$/.exec(s);return m?{n:+(m[1]+m[2]),u:m[3],sign:m[1]}:null};
+function renderFx(o){
+  const t=TE[o.tool],A=fxAt(o.tool,o.from),B=fxAt(o.tool,o.to);
+  $('fxA').textContent='현재 +'+o.from;$('fxB').textContent='목표 +'+o.to;
+  const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'})[c]);
+  const rows=[];let sum='';
+  t.k.forEach((k,i)=>{
+    const a=A[i],b=B[i];if(!a&&!b)return;
+    let ch,cls;
+    if(!a){ch='새로 생김';cls='new'}
+    else if(a===b){ch='같음';cls='same'}
+    else{const x=numOf(a),y=numOf(b);
+      if(x&&y&&x.u===y.u){const d=Math.round((y.n-x.n)*10)/10;ch=(d>0?'+':'')+d+(x.u==='%'?'%p':x.u);cls=(/재사용|마나/.test(k)?d<0:d>0)?'up':'same'}
+      else{ch='바뀜';cls='up'}}
+    rows.push(`<tr><td>${esc(k)}</td><td>${a?esc(a==='O'?'있음':a):'-'}</td><td>${b?esc(b==='O'?'있음':b):'-'}</td><td class="${cls}">${ch}</td></tr>`);
+    if(!sum&&k.includes('축복 확률'))sum=`${esc(k)} ${a||'없음'} → ${b}`;
+  });
+  $('fx').tBodies[0].innerHTML=rows.join('');
+  $('fxsum').textContent=`${o.tool} +${o.to} 효과: ${sum}`;
 }
 $('f').addEventListener('input',render);$('f').addEventListener('change',render);
 
@@ -260,6 +347,7 @@ $('simBtn').addEventListener('click',()=>{
         else if(!x.useProt&&x.d>0&&Math.random()<x.d){L--;k=0}
         else k++;
       }
+      v[1]=Math.max(0,v[1]-o.have);  // 보유 정수 먼저 사용
       res.push(toCookie(v,o));
     }
     if(run<RUNS)setTimeout(chunk,0);
