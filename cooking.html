@@ -37,10 +37,10 @@ async function go(){
   if(done)return;
   await Auth.ready;
   if(!Auth.gate(box,NEED,LABEL))return;
-  if(!Auth.sb){box.innerHTML='<p class="msg">데이터베이스(config.js)를 연결해야 계산기를 불러올 수 있어요.</p>';return}
+  if(!Auth.sb){box.innerHTML='<p class="msg">데이터베이스(config.js) 연결 필요 (미연결 시 계산기 불러오기 불가).</p>';return}
   box.innerHTML='<p class="msg">계산기를 불러오는 중…</p>';
   const {data,error}=await Auth.sb.storage.from('pages').download(FILE);
-  if(error||!data){box.innerHTML='<p class="msg">계산기 파일을 불러오지 못했어요. 운영자 페이지에서 '+FILE+' 파일이 올라가 있는지 확인해 주세요.</p>';return}
+  if(error||!data){box.innerHTML='<p class="msg">계산기 파일 불러오기 실패. 운영자 페이지에서 '+FILE+' 파일 업로드 여부 확인 필요.</p>';return}
   const html=await data.text();
   done=true;document.open();document.write(html);document.close();
 }

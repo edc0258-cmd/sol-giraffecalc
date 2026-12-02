@@ -86,7 +86,7 @@ td.id{font-variant-numeric:tabular-nums;color:var(--mute);font-size:14px;white-s
 <body>
 <nav class="sitenav"><div class="in"><a class="home" href="./">기린서버 생활 계산기</a><a href="enhance.html">강화 기대값</a><a href="market.html" data-need="member">재료 거래소</a><a href="cooking.html" data-need="요리사">요리</a><a href="alchemy.html" data-need="연금술사">연금술</a><a href="admin.html" data-need="운영자" aria-current="page">운영자</a></div></nav>
 <header class="band top"><div class="wrap">
-  <h1>운영자 페이지<span class="ver" style="font:500 14px/1 'Noto Sans KR',system-ui,sans-serif;opacity:.7;margin-left:10px;vertical-align:baseline;white-space:nowrap;letter-spacing:0">Ver.1.0.0</span></h1>
+  <h1>운영자 페이지<span class="ver" style="font:500 14px/1 'Noto Sans KR',system-ui,sans-serif;opacity:.7;margin-left:10px;vertical-align:baseline;white-space:nowrap;letter-spacing:0">Ver.1.0.1</span></h1>
 </div></header>
 <div id="gate"></div>
 <div id="app" hidden>
@@ -123,12 +123,12 @@ const ROLES=['농부','어부','광부','목수','요리사','연금술사','운
 const FILES=[['alchemy.html','연금술 계산기'],['cooking.html','요리 계산기']];
 let members=[];
 const toast=(t,bad)=>{const e=$('toast');e.textContent=t;e.style.background=bad?'var(--warn)':'';e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2600)};
-const friendly=e=>{const m=String((e&&e.message)||e);return /[가-힣]/.test(m)&&!/violates|permission/.test(m)?m:/duplicate|unique/.test(m)?'이미 명단에 있는 ID예요.':/permission|policy|violates|JWT/i.test(m)?'운영자 권한이 없거나 로그인이 풀렸어요.':'저장하지 못했어요. ('+m+')'};
+const friendly=e=>{const m=String((e&&e.message)||e);return /[가-힣]/.test(m)&&!/violates|permission/.test(m)?m:/duplicate|unique/.test(m)?'이미 명단에 있는 ID.':/permission|policy|violates|JWT/i.test(m)?'운영자 권한 없음 또는 로그인 만료.':'저장 실패. ('+m+')'};
 const roleBoxes=(sel,key)=>ROLES.map(r=>`<label class="role"><input type="checkbox" data-r="${r}"${key?` data-k="${esc(key)}"`:''}${sel.includes(r)?' checked':''}>${r}</label>`).join('');
 const myId=()=>A.info().discordId;
 
 function drawMembers(){
-  $('mem').innerHTML=members.length?[...members].sort((a,b)=>((b.roles||[]).includes('운영자'))-((a.roles||[]).includes('운영자'))).map(m=>`<tr data-id="${esc(m.discord_id)}"${(m.roles||[]).includes('운영자')?' class="adm"':''}><td><input type="text" value="${esc(m.name||'')}" data-name="${esc(m.discord_id)}" maxlength="20" aria-label="이름"></td><td><input type="text" value="${esc(m.mc_name||'')}" data-mc="${esc(m.discord_id)}" maxlength="16" placeholder="미지정" aria-label="마크 닉네임" autocomplete="off"></td><td class="id">${esc(m.discord_id)}${m.discord_id===myId()?' (나)':''}</td><td><div class="roles">${roleBoxes(m.roles||[],m.discord_id)}</div></td><td>${m.discord_id===myId()?'':`<button type="button" class="ghost" data-del="${esc(m.discord_id)}">빼기</button>`}</td></tr>`).join(''):'<tr><td colspan="5" class="small">아직 명단이 비어 있어요.</td></tr>';
+  $('mem').innerHTML=members.length?[...members].sort((a,b)=>((b.roles||[]).includes('운영자'))-((a.roles||[]).includes('운영자'))).map(m=>`<tr data-id="${esc(m.discord_id)}"${(m.roles||[]).includes('운영자')?' class="adm"':''}><td><input type="text" value="${esc(m.name||'')}" data-name="${esc(m.discord_id)}" maxlength="20" aria-label="이름"></td><td><input type="text" value="${esc(m.mc_name||'')}" data-mc="${esc(m.discord_id)}" maxlength="16" placeholder="미지정" aria-label="마크 닉네임" autocomplete="off"></td><td class="id">${esc(m.discord_id)}${m.discord_id===myId()?' (나)':''}</td><td><div class="roles">${roleBoxes(m.roles||[],m.discord_id)}</div></td><td>${m.discord_id===myId()?'':`<button type="button" class="ghost" data-del="${esc(m.discord_id)}">빼기</button>`}</td></tr>`).join(''):'<tr><td colspan="5" class="small">명단 없음.</td></tr>';
   filterMembers();
 }
 // 검색: 이름·마크 닉네임·디스코드 ID (대소문자 무시, 한글은 초성만 써도 찾아요) + 권한별 보기
@@ -152,22 +152,22 @@ async function loadMembers(){
 async function loadReq(){
   const {data,error}=await sb.rpc('pending_users');
   const L=error?[]:(data||[]);
-  $('req').innerHTML=error?`<p class="small err">${esc(friendly(error))}</p>`:L.length?L.map(u=>`<div><div class="rqh"><span><b>${esc(u.name||'이름 없음')}</b> <span class="small">${esc(u.discord_id)}</span></span><span class="bts"><button type="button" class="ghost" data-block="${esc(u.discord_id)}" data-nm="${esc(u.name||'')}">권한 없음</button><button type="button" data-addreq="${esc(u.discord_id)}" data-nm="${esc(u.name||'')}">명단에 추가</button></span></div><div class="rqr" aria-label="부여할 역할">${roleBoxes([])}</div></div>`).join(''):'<p class="small">없어요.</p>';
+  $('req').innerHTML=error?`<p class="small err">${esc(friendly(error))}</p>`:L.length?L.map(u=>`<div><div class="rqh"><span><b>${esc(u.name||'이름 없음')}</b> <span class="small">${esc(u.discord_id)}</span></span><span class="bts"><button type="button" class="ghost" data-block="${esc(u.discord_id)}" data-nm="${esc(u.name||'')}">권한 없음</button><button type="button" data-addreq="${esc(u.discord_id)}" data-nm="${esc(u.name||'')}">명단에 추가</button></span></div><div class="rqr" aria-label="부여할 역할">${roleBoxes([])}</div></div>`).join(''):'<p class="small">없음</p>';
 }
 // 권한 없음: 마을 사람이 아닌 사용자. 신규 유저 목록에 다시 뜨지 않고, 공개 계산기(강화 기대값)만 써요.
 async function loadBlocked(){
   const {data,error}=await sb.rpc('blocked_users');const L=error?[]:(data||[]);
   $('blkCnt').textContent=error?'':`(${L.length}명)`;
-  $('blk').innerHTML=error?`<p class="small err">${esc(friendly(error))}</p>`:L.length?L.map(u=>`<div><div class="rqh"><span><b>${esc(u.name||'이름 없음')}</b> <span class="small">${esc(u.discord_id)}${u.added_at?' · '+new Date(u.added_at).toLocaleDateString('ko-KR')+' 이동':''}</span></span><span class="bts"><button type="button" class="ghost" data-unblock="${esc(u.discord_id)}">신규 유저로 되돌리기</button><button type="button" data-addblk="${esc(u.discord_id)}" data-nm="${esc(u.name||'')}">명단에 추가</button></span></div><div class="rqr" aria-label="부여할 역할">${roleBoxes([])}</div></div>`).join(''):'<p class="small">없어요.</p>';
+  $('blk').innerHTML=error?`<p class="small err">${esc(friendly(error))}</p>`:L.length?L.map(u=>`<div><div class="rqh"><span><b>${esc(u.name||'이름 없음')}</b> <span class="small">${esc(u.discord_id)}${u.added_at?' · '+new Date(u.added_at).toLocaleDateString('ko-KR')+' 이동':''}</span></span><span class="bts"><button type="button" class="ghost" data-unblock="${esc(u.discord_id)}">신규 유저로 되돌리기</button><button type="button" data-addblk="${esc(u.discord_id)}" data-nm="${esc(u.name||'')}">명단에 추가</button></span></div><div class="rqr" aria-label="부여할 역할">${roleBoxes([])}</div></div>`).join(''):'<p class="small">없음</p>';
 }
 async function loadFiles(){
   const {data,error}=await sb.storage.from('pages').list('',{limit:100});
   const have={};(data||[]).forEach(o=>have[o.name]=o);
-  $('files').innerHTML=FILES.map(([f,t])=>{const o=have[f],at=o&&(o.updated_at||o.created_at);return `<div class="file"><b>${t}</b><span class="small">${f}</span><span class="small ${o?'okm':'err'}">${error?'목록을 불러오지 못했어요':o?'올라가 있음'+(at?' · '+new Date(at).toLocaleString('ko-KR'):''):'아직 안 올라감'}</span><label class="up">파일 올리기<input type="file" accept=".html,text/html" data-file="${f}"></label></div>`}).join('');
+  $('files').innerHTML=FILES.map(([f,t])=>{const o=have[f],at=o&&(o.updated_at||o.created_at);return `<div class="file"><b>${t}</b><span class="small">${f}</span><span class="small ${o?'okm':'err'}">${error?'목록 불러오기 실패':o?'올라가 있음'+(at?' · '+new Date(at).toLocaleString('ko-KR'):''):'아직 안 올라감'}</span><label class="up">파일 올리기<input type="file" accept=".html,text/html" data-file="${f}"></label></div>`}).join('');
 }
 async function addMember(id,name,roles,mc){
   id=String(id).trim();
-  if(!/^\d{15,21}$/.test(id))return '디스코드 ID는 15~21자리 숫자예요.';
+  if(!/^\d{15,21}$/.test(id))return '디스코드 ID는 15~21자리 숫자.';
   const {error}=await sb.from('members').insert({discord_id:id,name:name||null,mc_name:mc||null,roles});
   if(error)return friendly(error);
   await Promise.all([loadMembers(),loadReq(),loadBlocked()]);return '';
@@ -186,7 +186,7 @@ function wire(){
     const roles=[...$('aRoles').querySelectorAll('input:checked')].map(i=>i.dataset.r);
     const err=await addMember($('aId').value,$('aName').value.trim(),roles,$('aMc').value.trim());
     if(err){$('aErr').textContent=err;return}
-    $('aId').value='';$('aName').value='';$('aMc').value='';for(const i of $('aRoles').querySelectorAll('input'))i.checked=false;toast('명단에 추가했어요.');
+    $('aId').value='';$('aName').value='';$('aMc').value='';for(const i of $('aRoles').querySelectorAll('input'))i.checked=false;toast('명단 추가 완료.');
   };
   $('mem').addEventListener('change',async e=>{const t=e.target;
     if(t.dataset.r&&t.dataset.k){
@@ -199,47 +199,47 @@ function wire(){
       const v=t.value.trim(),m=members.find(x=>x.discord_id===t.dataset.mc);
       const {error}=await sb.from('members').update({mc_name:v||null}).eq('discord_id',t.dataset.mc);
       if(error){t.value=(m&&m.mc_name)||'';toast(friendly(error),1);return}
-      if(m)m.mc_name=v||null;toast(v?`마크 닉네임을 ${v}(으)로 정했어요. 판매 중인 글에도 바로 반영돼요.`:'마크 닉네임을 지웠어요.');
+      if(m)m.mc_name=v||null;toast(v?`마크 닉네임을 ${v}(으)로 지정 완료. 판매 중인 글에도 즉시 반영.`:'마크 닉네임 삭제 완료.');
     }else if(t.dataset.name){
       const {error}=await sb.from('members').update({name:t.value.trim()||null}).eq('discord_id',t.dataset.name);
       if(!error){const m=members.find(x=>x.discord_id===t.dataset.name);if(m)m.name=t.value.trim()||null}
-      toast(error?friendly(error):'이름을 저장했어요.',!!error);
+      toast(error?friendly(error):'이름 저장 완료.',!!error);
     }
   });
   $('blk').addEventListener('click',async e=>{
     const u=e.target.closest('[data-unblock]');if(u){u.disabled=true;const {error}=await sb.rpc('unblock_user',{p_id:u.dataset.unblock});
-      if(error){u.disabled=false;toast(friendly(error),1);return}toast('신규 유저로 되돌렸어요.');loadReq();loadBlocked();return}
+      if(error){u.disabled=false;toast(friendly(error),1);return}toast('신규 유저로 되돌림.');loadReq();loadBlocked();return}
     const b=e.target.closest('[data-addblk]');if(!b)return;b.disabled=true;
     const roles=[...b.closest('.req>div').querySelectorAll('.rqr input:checked')].map(i=>i.dataset.r);
     const err=await addMember(b.dataset.addblk,b.dataset.nm,roles);if(err){b.disabled=false;toast(err,1);return}
     await sb.rpc('unblock_user',{p_id:b.dataset.addblk});await loadBlocked();
-    toast(`마을 인원에 추가했어요${roles.length?' ('+roles.join('·')+')':''}.`);
+    toast(`마을 인원 추가 완료${roles.length?' ('+roles.join('·')+')':''}.`);
   });
   $('mem').addEventListener('click',async e=>{const b=e.target.closest('[data-del]');if(!b)return;
     if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent='한 번 더 누르면 빼기';setTimeout(()=>{b.dataset.armed='';b.textContent='빼기'},2500);return}
     const {error}=await sb.from('members').delete().eq('discord_id',b.dataset.del);
-    if(error){toast(friendly(error),1);return}toast('명단에서 뺐어요.');loadMembers();loadReq();loadBlocked();
+    if(error){toast(friendly(error),1);return}toast('명단에서 제외 완료.');loadMembers();loadReq();loadBlocked();
   });
   $('req').addEventListener('click',async e=>{const k=e.target.closest('[data-block]');if(k){k.disabled=true;
       const {error}=await sb.rpc('block_user',{p_id:k.dataset.block,p_name:k.dataset.nm||null});
-      if(error){k.disabled=false;toast(friendly(error),1);return}toast(`${k.dataset.nm||k.dataset.block}: 권한 없음으로 옮겼어요.`);loadReq();loadBlocked();return}
+      if(error){k.disabled=false;toast(friendly(error),1);return}toast(`${k.dataset.nm||k.dataset.block}: 권한 없음으로 이동 완료.`);loadReq();loadBlocked();return}
     const b=e.target.closest('[data-addreq]');if(!b)return;b.disabled=true;
     const roles=[...b.closest('.req>div').querySelectorAll('.rqr input:checked')].map(i=>i.dataset.r);
-    const err=await addMember(b.dataset.addreq,b.dataset.nm,roles);if(err){b.disabled=false;toast(err,1)}else toast(`마을 인원에 추가했어요${roles.length?' ('+roles.join('·')+')':''}. 위 명단에서 마크 닉네임을 정해 주세요.`);
+    const err=await addMember(b.dataset.addreq,b.dataset.nm,roles);if(err){b.disabled=false;toast(err,1)}else toast(`마을 인원 추가 완료${roles.length?' ('+roles.join('·')+')':''}. 위 명단에서 마크 닉네임 지정 필요.`);
   });
   $('files').addEventListener('change',async e=>{const t=e.target;if(!t.dataset.file)return;const f=t.files[0];t.value='';if(!f)return;
     const txt=await f.text();
-    if(!/^\s*<!DOCTYPE html>/i.test(txt)||txt.length<2000){toast('계산기 HTML 파일이 아닌 것 같아요. 받은 '+t.dataset.file+' 파일을 골라 주세요.',1);return}
+    if(!/^\s*<!DOCTYPE html>/i.test(txt)||txt.length<2000){toast('계산기 HTML 파일이 아닌 것으로 보임. 받은 '+t.dataset.file+' 파일 선택 필요.',1);return}
     toast('올리는 중…');
     const {error}=await sb.storage.from('pages').upload(t.dataset.file,new Blob([txt],{type:'text/html'}),{upsert:true,contentType:'text/html'});
-    if(error){toast(friendly(error),1);return}toast(t.dataset.file+' 파일을 올렸어요.');loadFiles();
+    if(error){toast(friendly(error),1);return}toast(t.dataset.file+' 파일 업로드 완료.');loadFiles();
   });
 }
 
 async function init(){
   if(!A)return;
   await A.ready;
-  if(!sb){$('gate').innerHTML='<p class="small" style="text-align:center;padding:40px 16px">config.js에 Supabase 주소와 키를 넣어야 운영자 페이지를 쓸 수 있어요.</p>';return}
+  if(!sb){$('gate').innerHTML='<p class="small" style="text-align:center;padding:40px 16px">config.js에 Supabase 주소와 키 입력 필요 (미입력 시 운영자 페이지 이용 불가).</p>';return}
   const show=async()=>{const ok=A.gate($('gate'),'운영자','운영자 페이지');$('app').hidden=!ok;if(ok){$('gate').innerHTML='';await Promise.all([loadMembers(),loadReq(),loadBlocked(),loadFiles()])}};
   wire();await show();A.onChange(show);
 }

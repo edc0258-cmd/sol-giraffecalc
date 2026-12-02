@@ -31,6 +31,22 @@ a.card:focus-visible{outline:3px solid var(--c);outline-offset:3px}
 @media(min-width:540px){.card:not(.enh){align-self:start;min-height:192px}}
 .enh{--c:light-dark(#4b3fd1,#9d8cff)}.alc{--c:light-dark(#7a1d45,#e07aa6)}.cook{--c:light-dark(#b4531a,#f0a065)}.mkt{--c:light-dark(#1f7a55,#5fd0a0)}.adm{--c:light-dark(#4a4560,#b9b2cc)}
 footer{padding:0 max(5vw,16px) 40px;color:var(--mute);font-size:13px}
+/* 업데이트 소식: 마을 인원만, 줄마다 data-need로 권한 있는 내용만 */
+.news{display:none;padding:0 max(5vw,16px) clamp(28px,5vw,56px)}.news.ok{display:block}
+.news h2{font-size:30px;margin-bottom:14px}
+.news .box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px 22px}
+.news .rel{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:4px 18px;padding:16px 0;border-top:1px solid var(--line)}
+.news .rel:first-child{border-top:0}
+.news .rel b{font-size:17px;white-space:nowrap}.news .rel time{display:block;font-size:13px;color:var(--mute)}
+.news ul{margin:0;padding-left:1.1em;font-size:15px}.news li{margin:3px 0}
+.news li[data-need]{display:none}.news li[data-need].ok{display:list-item}
+.news .pgs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.news .pg{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:500;padding:3px 10px;border-radius:999px;border:1px solid color-mix(in srgb,var(--c) 45%,transparent);color:var(--c);white-space:nowrap}
+.news .pg small{font-size:12px;color:var(--mute);font-weight:400}
+.news .pg[data-need]{display:none}.news .pg[data-need].ok{display:inline-flex}
+.news .home{--c:var(--ink)}
+.news .rel.empty{display:none}
+@media(max-width:540px){.news .rel{grid-template-columns:minmax(0,1fr)}.news .box{padding:4px 16px}}
 </style>
 <style id="sitenav-css">
 .sitenav{position:sticky;top:0;z-index:50;background:#14121c;border-bottom:1px solid #2c2838;font:500 15px/1 "Noto Sans KR",system-ui,sans-serif}
@@ -49,7 +65,7 @@ footer{padding:0 max(5vw,16px) 40px;color:var(--mute);font-size:13px}
 <body>
 <nav class="sitenav"><div class="in"><a class="home" href="./">기린서버 생활 계산기</a><a href="enhance.html">강화 기대값</a><a href="market.html" data-need="member">재료 거래소</a><a href="cooking.html" data-need="요리사">요리</a><a href="alchemy.html" data-need="연금술사">연금술</a><a href="admin.html" data-need="운영자">운영자</a></div></nav>
 <header class="top"><div class="wrap">
-  <h1>기린서버 생활 계산기<span class="ver" style="font:500 14px/1 'Noto Sans KR',system-ui,sans-serif;opacity:.7;margin-left:10px;vertical-align:baseline;white-space:nowrap;letter-spacing:0">Ver.1.0.0</span></h1>
+  <h1>기린서버 생활 계산기<span class="ver" style="font:500 14px/1 'Noto Sans KR',system-ui,sans-serif;opacity:.7;margin-left:10px;vertical-align:baseline;white-space:nowrap;letter-spacing:0">Ver.1.1.0</span></h1>
   <p>강화 기대값은 열어놨습니다! 마을 인원은 로그인하면 더 많은 기능을 사용하실 수 있어요.</p>
 </div></header>
 <main><div class="wrap grid">
@@ -73,6 +89,37 @@ footer{padding:0 max(5vw,16px) 40px;color:var(--mute);font-size:13px}
   </a>
   <div class="lock" id="lock"></div>
 </div></main>
+<section class="news" id="news"><div class="wrap">
+  <h2>업데이트 소식</h2>
+  <div class="box">
+    <div class="rel"><div><b>Ver.1.1.0</b><time datetime="2026-12-02">12월 2일</time></div><div>
+      <div class="pgs"><span class="pg home">메인 <small>1.0.0 → 1.1.0</small></span><span class="pg enh">강화 기대값 <small>1.0.0 → 1.0.1</small></span><span class="pg mkt">재료 거래소 <small>1.0.1 → 1.0.2</small></span><span class="pg cook" data-need="요리사">요리 계산기 <small>1.0.1 → 1.1.0</small></span><span class="pg alc" data-need="연금술사">연금술 계산기 <small>1.0.1 → 1.0.2</small></span><span class="pg adm" data-need="운영자">운영자 <small>1.0.0 → 1.0.1</small></span></div><ul>
+      <li>위쪽 메뉴에 페이지별 아이콘 추가</li>
+      <li>메인에 업데이트 소식 추가 (마을 인원만 표시)</li>
+      <li>강화 기대값·재료 거래소·로그인 안내 문구를 보고서체로 변경</li>
+      <li data-need="요리사">요리 계산기 보유 수량·단가 칸에 거래소 판매 재고 추가 (미끼별 묶음, 최저가, 접기)</li>
+      <li data-need="요리사">요리 계산기 수익 비교에 재고 소진 비교 추가 (셜커·세트·개 단위 조건, 최고 요리 대비 수익 차이, 빠진 요리와 이유 표시)</li>
+      <li data-need="요리사">요리 계산기 재료 개수를 셜커·세트·개 단위로 표시, 안내 문구 보고서체로 변경</li>
+      <li data-need="연금술사">연금술 계산기 재료 개수를 셜커·세트·개 단위로 표시, 안내 문구 보고서체로 변경</li>
+      <li data-need="운영자">운영자 페이지 안내 문구를 보고서체로 변경</li>
+    </ul></div></div>
+    <div class="rel"><div><b>Ver.1.0.1</b><time datetime="2026-12-01">12월 1일</time></div><div>
+      <div class="pgs"><span class="pg mkt">재료 거래소 <small>1.0.0 → 1.0.1</small></span><span class="pg cook" data-need="요리사">요리 계산기 <small>1.0.0 → 1.0.1</small></span><span class="pg alc" data-need="연금술사">연금술 계산기 <small>1.0.0 → 1.0.1</small></span></div><ul>
+      <li>재료 거래소에 물고기 아이콘 추가</li>
+      <li data-need="요리사">요리 계산기 단가 칸·장보기에 물고기 아이콘 추가</li>
+      <li data-need="연금술사">연금술 계산기 장보기 합계가 칸 밖으로 넘치던 문제 수정</li>
+    </ul></div></div>
+    <div class="rel"><div><b>Ver.1.0.0</b><time datetime="2026-11-29">11월 29일</time></div><div>
+      <div class="pgs"><span class="pg home">메인 <small>1.0.0</small></span><span class="pg enh">강화 기대값 <small>1.0.0</small></span><span class="pg mkt">재료 거래소 <small>1.0.0</small></span><span class="pg cook" data-need="요리사">요리 계산기 <small>1.0.0</small></span><span class="pg alc" data-need="연금술사">연금술 계산기 <small>1.0.0</small></span><span class="pg adm" data-need="운영자">운영자 <small>1.0.0</small></span></div><ul>
+      <li>요리 재료 거래소를 '재료 거래소'로 변경, 연금 재료 거래 탭 추가 (광부·목수 판매, 연금술사 구매)</li>
+      <li>위쪽 메뉴 오른쪽에 이름 / 마크 닉네임 표시</li>
+      <li>시세 자동 갱신 주기 개선</li>
+      <li data-need="요리사">요리 계산기에 식칼 기술(즉시 완성·연회 준비)·화덕·미식의 비약 비용 반영, 수익 비교를 맨 위로 이동</li>
+      <li data-need="연금술사">연금술 계산기 확률 계산을 위키 기준으로 개편 (차수 효과·가루·토트의 비약·정제·현자의 돌)</li>
+      <li data-need="운영자">운영자 페이지에 신규 유저·권한 없음 목록, 마을 인원 검색·접기 추가</li>
+    </ul></div></div>
+  </div>
+</div></section>
 <footer><div class="wrap">수치는 기린서버 위키 기준이며, 위키에 없는 값은 각 계산기의 '계산 기준'에 적어 두었어요.</div></footer>
 <script>
 {
@@ -80,6 +127,10 @@ const cards=[...document.querySelectorAll('a.card[data-need]')],lock=document.ge
 function draw(){
   const A=window.Auth;if(!A)return;const i=A.info();
   cards.forEach(c=>c.classList.toggle('ok',A.can(c.dataset.need)));
+  const news=document.getElementById('news');
+  news.classList.toggle('ok',i.configured&&A.can('member'));
+  news.querySelectorAll('[data-need]').forEach(l=>l.classList.toggle('ok',A.can(l.dataset.need)));
+  news.querySelectorAll('.rel').forEach(r=>r.classList.toggle('empty',!r.querySelector('li:not([data-need]),li.ok')));
   let h='';
   if(i.configured&&!i.user)h='<b>마을 사람이신가요?</b><br>디스코드로 로그인하면 재료 거래소 등 더 많은 기능을 쓸 수 있어요.<br><button type="button" id="lk">디스코드로 로그인</button>';
   else if(i.configured&&!i.member)h='<b>아직 마을 명단에 없어요.</b><br>아래 디스코드 ID를 운영자에게 보내 명단에 추가해 달라고 해 주세요. 추가된 뒤 새로고침하면 더 많은 기능이 열려요.'+(i.discordId?`<div class="myid"><b>${A.esc(i.discordId)}</b><button type="button" id="cpid" data-v="${A.esc(i.discordId)}">복사</button></div>`:'');

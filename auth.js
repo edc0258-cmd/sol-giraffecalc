@@ -43,6 +43,25 @@
 .agate button.cp{min-height:32px;padding:0 10px;font-size:13px;background:transparent;color:inherit;border:1px solid currentColor}`;
   function injectCss(){if(document.getElementById('auth-css'))return;const s=document.createElement('style');s.id='auth-css';s.textContent=css;document.head.appendChild(s)}
 
+  // 위쪽 메뉴 아이콘 — 링크 주소로 골라 글자 앞에 붙여요.
+  const ICON={'./':'<path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/>',
+    'enhance.html':'<path d="M12 3l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.4 6.8 19.2l1-5.9L3.5 9.2l5.9-.8z"/>',
+    'market.html':'<path d="M4 8h14l-3-3M20 16H6l3 3"/>',
+    'cooking.html':'<path d="M4 11h16v4a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM2 11h20M9 7c0-1.2 1.2-1.2 1.2-2.6M14 7c0-1.2 1.2-1.2 1.2-2.6"/>',
+    'alchemy.html':'<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3M7.4 15h9.2"/>',
+    'admin.html':'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>'};
+  const iconCss=`.sitenav .in>a{gap:7px}.sitenav .sn-ic{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;opacity:.85}
+.sitenav a[aria-current] .sn-ic,.sitenav .home .sn-ic{opacity:1}`;
+  function icons(){
+    if(!document.getElementById('nav-ic-css')){const s=document.createElement('style');s.id='nav-ic-css';s.textContent=iconCss;document.head.appendChild(s)}
+    for(const a of document.querySelectorAll('.sitenav .in>a')){
+      const p=ICON[a.getAttribute('href')];
+      if(!p||a.querySelector('.sn-ic'))continue;
+      a.insertAdjacentHTML('afterbegin',`<svg class="sn-ic" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`);
+    }
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',icons,{once:true});else icons();
+
   // 서명은 모든 페이지 맨 밑 오른쪽에 하나만 둬요.
   function sig(){
     if(!document.body)return;
@@ -51,7 +70,7 @@
     if(document.body.lastElementChild!==e)document.body.appendChild(e);
   }
   function nav(){
-    injectCss();sig();
+    injectCss();sig();icons();
     for(const a of document.querySelectorAll('.sitenav a[data-need]'))a.classList.toggle('ok',can(a.dataset.need));
     const box=document.querySelector('.sitenav .in');if(!box||!sb)return;
     let w=box.querySelector('.sn-auth');if(!w){w=document.createElement('span');w.className='sn-auth';box.appendChild(w)}
@@ -70,13 +89,13 @@
     if(can(need))return true;
     injectCss();
     if(!info.user){
-      el.innerHTML=`<div class="agate"><h2>로그인이 필요해요</h2><p>이 페이지는 마을 명단에 있는 사람만 볼 수 있어요. 디스코드로 로그인해 주세요.</p><button type="button" class="lg">디스코드로 로그인</button></div>`;
+      el.innerHTML=`<div class="agate"><h2>로그인 필요</h2><p>마을 명단에 등록된 인원만 이용 가능. 디스코드 로그인 필요.</p><button type="button" class="lg">디스코드로 로그인</button></div>`;
       el.querySelector('.lg').onclick=login;
     }else if(!info.member){
       const id=info.discordId;
-      el.innerHTML=`<div class="agate"><h2>아직 마을 명단에 없어요</h2><p>아래 디스코드 ID를 운영자에게 보내 명단에 추가해 달라고 해 주세요. 추가된 뒤 새로고침하면 들어올 수 있어요.</p>${id?`<div class="id">${esc(id)}<button type="button" class="cp" data-v="${esc(id)}">복사</button></div>`:''}</div>`;
+      el.innerHTML=`<div class="agate"><h2>마을 명단 미등록</h2><p>아래 디스코드 ID를 운영자에게 전달해 명단 추가 요청 필요. 추가 후 새로고침 시 이용 가능.</p>${id?`<div class="id">${esc(id)}<button type="button" class="cp" data-v="${esc(id)}">복사</button></div>`:''}</div>`;
     }else{
-      el.innerHTML=`<div class="agate"><h2>${esc(need)} 권한이 필요해요</h2><p>이 페이지는 ${esc(need)} 권한이 있는 사람만 볼 수 있어요. 필요하면 운영자에게 권한을 요청해 주세요.</p></div>`;
+      el.innerHTML=`<div class="agate"><h2>${esc(need)} 권한 필요</h2><p>${esc(need)} 권한 보유자만 이용 가능. 필요 시 운영자에게 권한 요청.</p></div>`;
     }
     const cp=el.querySelector('.cp');
     if(cp)cp.onclick=async()=>{try{await navigator.clipboard.writeText(cp.dataset.v);cp.textContent='복사됨'}catch(e){cp.textContent='복사 실패'}setTimeout(()=>cp.textContent='복사',1400)};
