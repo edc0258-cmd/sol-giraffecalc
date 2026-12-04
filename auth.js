@@ -1,4 +1,4 @@
-// 기린서버 생활 계산기 — 공통 로그인·권한 처리 · auth.js 1.1.0 (버전 표시 없는 파일: 바꿀 때 이 숫자를 올림)
+// 기린서버 생활 계산기 — 공통 로그인·권한 처리 · auth.js 1.2.0 (버전 표시 없는 파일: 바꿀 때 이 숫자를 올림)
 (()=>{
   if(window.Auth&&window.Auth.__v){const n=()=>window.Auth.nav();document.readyState==='loading'?document.addEventListener('DOMContentLoaded',n,{once:true}):n();return}
   const cfg=window.SB_CONFIG||{};
@@ -61,6 +61,17 @@
     }
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',icons,{once:true});else icons();
+
+  // PC·폰에 앱처럼 설치(PWA): 앱 정보 파일·아이콘을 붙이고 sw.js를 등록해요. 모든 페이지가 auth.js를 쓰니 여기 한 곳에서 처리.
+  (()=>{
+    const h=document.head;if(!h||document.querySelector('link[rel="manifest"]'))return;
+    const add=(tag,at)=>{const e=document.createElement(tag);for(const k in at)e.setAttribute(k,at[k]);h.appendChild(e)};
+    add('link',{rel:'manifest',href:'manifest.webmanifest'});
+    if(!document.querySelector('link[rel~="icon"]'))add('link',{rel:'icon',type:'image/png',href:'icons/icon-32.png'});
+    add('link',{rel:'apple-touch-icon',href:'icons/icon-180.png'});
+    if(!document.querySelector('meta[name="theme-color"]'))add('meta',{name:'theme-color',content:'#14121c'});
+    if('serviceWorker' in navigator&&location.protocol!=='file:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+  })();
 
   // 서명은 모든 페이지 맨 밑 오른쪽에 하나만 둬요.
   function sig(){
