@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>몽글 앱 설치 — 기린서버 생활 계산기</title>
+<meta name="description" content="몽글 마을 생활 계산기를 PC·폰에 앱으로 설치하기">
+<script>addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.__bip=e;document.dispatchEvent(new Event('bip'))});</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f4f0,#121017);--ink:light-dark(#1b1820,#f0edf4);--mute:light-dark(#655f6d,#a59fae);--card:light-dark(#fff,#1d1a24);--line:light-dark(#e2ddd6,#302b39);--gold:#f2c14e;--c:light-dark(#4b3fd1,#9d8cff)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif}
+.top{background:#14121c;color:#fff;padding:clamp(40px,7vw,88px) max(5vw,16px) clamp(32px,5vw,56px)}
+.wrap{max-width:1040px;margin:0 auto}
+h1,h2{font-family:"DHsite","Do Hyeon",sans-serif;font-weight:400;line-height:1.05;margin:0}
+h1{font-size:clamp(38px,7vw,64px);text-wrap:balance}
+.top .hd{display:flex;align-items:center;gap:clamp(14px,3vw,24px)}
+.top .hd img{width:clamp(64px,12vw,96px);height:auto;flex:none}
+.top p{color:#c9c4d6;margin:14px 0 0;max-width:52ch}
+main{padding:clamp(28px,5vw,56px) max(5vw,16px)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.box{display:flex;flex-direction:column;gap:12px;background:var(--card);border:1px solid var(--line);border-top:6px solid var(--c);border-radius:14px;padding:22px}
+.box.exe{--c:light-dark(#1f7a55,#5fd0a0)}.box.phone{--c:light-dark(#b4531a,#f0a065)}
+.box h2{font-size:30px}
+.box p{margin:0;color:var(--mute);font-size:15px}
+.box ol{margin:0;padding-left:1.3em;font-size:15px;color:var(--mute)}.box li{margin:3px 0}.box li b{color:var(--ink)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;align-self:flex-start;font:700 16px "Noto Sans KR",sans-serif;min-height:46px;padding:0 20px;border-radius:10px;border:0;cursor:pointer;background:var(--c);color:light-dark(#fff,#121017);text-decoration:none}
+.btn:disabled{opacity:.45;cursor:default}
+.btn:focus-visible{outline:3px solid var(--c);outline-offset:3px}
+.st{font-size:15px;padding:10px 14px;border-radius:10px;background:var(--bg);border:1px solid var(--line)}
+.st:empty{display:none}.st b{color:var(--ink)}
+.note{margin-top:16px;color:var(--mute);font-size:14px}
+footer{padding:0 max(5vw,16px) 40px;color:var(--mute);font-size:13px}
+</style>
+<style id="sitenav-css">
+.sitenav{position:sticky;top:0;z-index:50;background:#14121c;border-bottom:1px solid #2c2838;font:500 15px/1 "Noto Sans KR",system-ui,sans-serif}
+.sitenav .in{max-width:1240px;margin:0 auto;display:flex;align-items:center;gap:4px;padding:0 max(5vw,16px);overflow-x:auto;scrollbar-width:none}
+.sitenav a{color:#c9c4d6;text-decoration:none;padding:0 14px;min-height:46px;display:flex;align-items:center;white-space:nowrap;border-bottom:3px solid transparent}
+.sitenav a:hover{color:#fff}
+.sitenav a[aria-current]{color:#fff;border-bottom-color:#f2c14e;font-weight:700}
+.sitenav .home{font-weight:700;color:#f2c14e;padding-left:0;margin-right:8px}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="auth.js"></script>
+<link rel="preload" href="fonts/do-hyeon-site.woff2" as="font" type="font/woff2" crossorigin>
+<style id="dh-site">@font-face{font-family:"DHsite";src:url("fonts/do-hyeon-site.woff2") format("woff2");font-display:block}</style>
+</head>
+<body>
+<nav class="sitenav"><div class="in"><a class="home" href="./">기린서버 생활 계산기</a><a href="enhance.html">강화 기대값</a><a href="market.html" data-need="member">재료 거래소</a><a href="cooking.html" data-need="요리사">요리</a><a href="alchemy.html" data-need="연금술사">연금술</a><a href="admin.html" data-need="운영자">운영자</a></div></nav>
+<header class="top"><div class="wrap">
+  <div class="hd"><img src="icons/icon-192.png" alt="" width="96" height="96"><h1>몽글 앱 설치<span class="ver" style="font:500 14px/1 'Noto Sans KR',system-ui,sans-serif;opacity:.7;margin-left:10px;vertical-align:baseline;white-space:nowrap;letter-spacing:0">Ver.1.0.0</span></h1></div>
+  <p>계산기를 PC·폰에 앱으로 설치해 바탕화면의 '몽글' 아이콘으로 바로 열 수 있어요. 설치는 누구나 할 수 있고, 거래소 등 마을 기능은 앱에서 디스코드로 로그인하면 열려요.</p>
+</div></header>
+<main><div class="wrap">
+  <div class="grid">
+    <section class="box">
+      <h2>바로 설치</h2>
+      <p>크롬·엣지에서 버튼 하나로 설치해요. 가장 간단하고 경고창도 없어요. PC·안드로이드 폰 모두 돼요.</p>
+      <button type="button" class="btn" id="ins" disabled>몽글 앱 설치</button>
+      <div class="st" id="st"></div>
+    </section>
+    <section class="box exe">
+      <h2>PC 설치 파일 받기</h2>
+      <p>윈도우용 설치 파일(.exe)을 받아 실행하는 방법이에요. 브라우저 설치가 잘 안 될 때 써 주세요.</p>
+      <a class="btn" id="exe" href="https://github.com/edc0258-cmd/sol-giraffecalc/releases/latest/download/Monggle-Setup.exe">설치 파일 받기 (.exe)</a>
+      <ol>
+        <li>받은 <b>Monggle-Setup.exe</b>를 실행해요.</li>
+        <li>"Windows의 PC 보호" 창이 뜨면 <b>추가 정보 → 실행</b>을 눌러요. (서명 인증서가 없는 개인 프로그램이라 뜨는 안내예요)</li>
+        <li>바탕화면과 시작 메뉴에 <b>몽글</b>이 생겨요.</li>
+      </ol>
+    </section>
+    <section class="box phone">
+      <h2>아이폰·아이패드</h2>
+      <ol>
+        <li><b>사파리</b>로 이 페이지를 열어요.</li>
+        <li>아래쪽 <b>공유 버튼</b>(네모에 위쪽 화살표)을 눌러요.</li>
+        <li><b>홈 화면에 추가</b>를 누르면 몽글 아이콘이 생겨요.</li>
+      </ol>
+    </section>
+  </div>
+  <p class="note">계산기에 넣은 값은 각자 기기(브라우저·앱)에 따로 저장돼요. 브라우저에서 쓰던 값이 설치 파일(.exe) 앱으로 옮겨 가지는 않아요.</p>
+</div></main>
+<footer><div class="wrap">앱을 지우려면: 바로 설치는 앱 창 오른쪽 위 ⋯ → 제거, 설치 파일은 윈도우 설정 → 앱에서 '몽글' 제거.</div></footer>
+<script>
+{
+const btn=document.getElementById('ins'),st=document.getElementById('st');
+const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);
+const chromish=/Chrome|Edg|CriOS/.test(ua)&&!/OPR|SamsungBrowser/.test(ua);
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+function ready(){btn.disabled=false;st.innerHTML=''}
+function noPrompt(){
+  if(window.__bip)return;
+  if(ios)st.innerHTML='아이폰·아이패드는 아래 <b>아이폰·아이패드</b> 칸의 방법으로 설치해 주세요.';
+  else if(chromish)st.innerHTML='설치 버튼이 켜지지 않으면 <b>이미 설치</b>된 거예요. 시작 메뉴나 바탕화면에서 <b>몽글</b>을 찾아 주세요. 아니라면 주소창 오른쪽의 설치 아이콘을 눌러도 돼요.';
+  else st.innerHTML='이 브라우저는 바로 설치를 지원하지 않아요. <b>크롬</b>이나 <b>엣지</b>로 이 페이지를 열어 주세요.';
+}
+if(standalone){st.innerHTML='지금 <b>몽글 앱</b>으로 열려 있어요. 이미 설치돼 있어요!';btn.hidden=true}
+else{
+  if(window.__bip)ready();else document.addEventListener('bip',ready,{once:true});
+  setTimeout(noPrompt,2500);
+}
+btn.onclick=async()=>{
+  const e=window.__bip;if(!e)return;
+  e.prompt();const r=await e.userChoice;window.__bip=null;btn.disabled=true;
+  st.innerHTML=r.outcome==='accepted'?'설치됐어요! 바탕화면이나 시작 메뉴의 <b>몽글</b>로 열 수 있어요.':'설치를 취소했어요. 다시 하려면 새로고침해 주세요.';
+};
+addEventListener('appinstalled',()=>{btn.disabled=true;st.innerHTML='설치됐어요! 바탕화면이나 시작 메뉴의 <b>몽글</b>로 열 수 있어요.'});
+}
+</script>
+</body>
+</html>
