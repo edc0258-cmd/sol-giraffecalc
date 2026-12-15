@@ -84,7 +84,7 @@ a{color:var(--acc)}
 <body>
 <nav class="sitenav"><div class="in"><a class="home" href="./">기린서버 생활 계산기</a><a href="enhance.html" aria-current="page">강화 기대값</a><a href="market.html" data-need="member">재료 거래소</a><a href="cooking.html" data-need="요리사">요리</a><a href="alchemy.html" data-need="연금술사">연금술</a><a href="admin.html" data-need="운영자">운영자</a></div></nav>
 <div class="band">
-  <h1>강화 기대값 계산기<span class="ver" style="font:500 14px/1 'Noto Sans KR',system-ui,sans-serif;opacity:.7;margin-left:10px;vertical-align:baseline;white-space:nowrap;letter-spacing:0">Ver.1.1.1</span></h1>
+  <h1>강화 기대값 계산기<span class="ver" style="font:500 14px/1 'Noto Sans KR',system-ui,sans-serif;opacity:.7;margin-left:10px;vertical-align:baseline;white-space:nowrap;letter-spacing:0">Ver.1.1.2</span></h1>
   <p class="sub">기린서버 생활 도구(낚싯대·괭이·도끼·식칼·곡괭이·막자) 강화에 평균적으로 드는 쿠키·정수·보조 아이템 계산. 확정 돌파(누적 정수)와 하락까지 반영. 수치 출처: <a href="https://giraffemc.com/wiki/life/enhance">기린 위키 강화 문서</a></p>
 
   <div class="top">
@@ -94,6 +94,7 @@ a{color:var(--acc)}
         <label>현재 단계<select id="from"></select></label>
         <label>목표 단계<select id="to"></select></label>
       </div>
+      <p class="hint" id="annHint" hidden>+16 이상 강화에 성공하면 전 서버에 공지됨.</p>
       <fieldset><legend>보조 아이템</legend>
         <div class="grid2">
           <label>보호의 돌 사용<select id="prot"></select></label>
@@ -168,7 +169,8 @@ a{color:var(--acc)}
     <li>정수 제작 실패 시 재료는 모두 소멸로 가정.</li>
     <li>보유 정수: 시도 1회에 정수 1개. 보유분을 먼저 쓰고 모자란 만큼만 구하는 것으로, 운이 나빠 보유분보다 더 쓰는 경우까지 확률로 따져 계산(필요 정수 평균에서 보유량을 그냥 빼지 않음). 남는 정수의 값은 비용에서 빼지 않음.</li>
     <li>영혼석을 조각으로 교환하면 영혼석 1개 = 조각 15개 값으로 계산(교환 상인 팀버, 위키 강화 문서).</li>
-    <li>도구 효과는 위키 도구별 강화 효과 표 그대로. 강화 비용 계산에는 영향 없음.</li>
+    <li>도구 효과는 위키 도구별 강화 효과 표 그대로. 강화 비용 계산에는 영향 없음. 효과는 도구를 손에 들고 있을 때만 적용되고, 개척지에서는 기술·축복 효과가 적용되지 않음.</li>
+    <li>+16 이상 강화에 성공하면 전 서버에 공지됨.</li>
   </ul>
 </div>
 
@@ -203,6 +205,7 @@ const num=k=>Math.max(0,parseFloat($(k).value)||0);
 function read(){
   let from=+$('from').value,to=+$('to').value;
   if(to<=from){to=from+1;$('to').value=to}
+  $('annHint').hidden=to<16;
   const essMode=$('essMode').value;
   $('essBuyL').style.display=essMode==='buy'?'':'none';
   document.querySelectorAll('.cm').forEach(e=>e.style.display=essMode==='craft'?'':'none');

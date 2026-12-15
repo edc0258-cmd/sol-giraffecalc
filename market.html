@@ -187,7 +187,7 @@ aside{position:sticky;top:62px;display:grid;gap:16px}
 <nav class="sitenav"><div class="in"><a class="home" href="./">기린서버 생활 계산기</a><a href="enhance.html">강화 기대값</a><a href="market.html" data-need="member" aria-current="page">재료 거래소</a><a href="cooking.html" data-need="요리사">요리</a><a href="alchemy.html" data-need="연금술사">연금술</a><a href="admin.html" data-need="운영자">운영자</a></div></nav>
 <header class="band top"><div class="wrap">
   <div>
-    <h1>재료 거래소<span class="ver" style="font:500 14px/1 'Noto Sans KR',system-ui,sans-serif;opacity:.7;margin-left:10px;vertical-align:baseline;white-space:nowrap;letter-spacing:0">Ver.1.0.2</span></h1>
+    <h1>재료 거래소<span class="ver" style="font:500 14px/1 'Noto Sans KR',system-ui,sans-serif;opacity:.7;margin-left:10px;vertical-align:baseline;white-space:nowrap;letter-spacing:0">Ver.1.0.3</span></h1>
     <p id="mkDesc">요리사가 재고 확인 후 순차 구매. 재고가 쌓이면 순서대로 등록 바람!</p>
   </div>
 </div></header>
@@ -251,10 +251,12 @@ const MK={
   noun:{'농부':'작물','어부':'물고기'}},
  '연금':{buyer:'연금술사',desc:'연금술사가 재고 확인 후 순차 구매. 재고가 쌓이면 순서대로 등록 바람!',
   jobs:{'광부':[['강화된 광물',['강화된 다이아몬드','강화된 구리','강화된 청금석','강화된 레드스톤','강화된 석탄']],['순수한 광물',['순수한 다이아몬드','순수한 구리','순수한 청금석','순수한 레드스톤','순수한 석탄']]],
-        '목수':[['나무 심재',['참나무 심재','자작나무 심재','가문비나무 심재','정글나무 심재','아카시아나무 심재','짙은 참나무 심재','벚나무 심재','맹그로브나무 심재','창백한 참나무 심재']]]},
+        '목수':[['나무 심재',['참나무 심재','자작나무 심재','가문비나무 심재','정글나무 심재','짙은 참나무 심재','벚나무 심재','창백한 참나무 심재']]]},
   noun:{'광부':'광물','목수':'심재'}}};
 const MKS=Object.keys(MK);
 const JOB_OF={},MK_OF={};for(const m of MKS)for(const [j,gs] of Object.entries(MK[m].jobs))for(const [,l] of gs)for(const it of l){JOB_OF[it]=j;MK_OF[it]=m}
+// 위키에서 빠진 품목: 새로 올리는 목록에선 뺐지만, 예전 판매 글·거래 기록은 계속 보이게 둠
+for(const it of ['아카시아나무 심재','맹그로브나무 심재']){JOB_OF[it]='목수';MK_OF[it]='연금'}
 const jobOf=it=>JOB_OF[it];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
