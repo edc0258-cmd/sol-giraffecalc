@@ -29,7 +29,7 @@ a.card:focus-visible{outline:3px solid var(--c);outline-offset:3px}
 .card .go{margin-top:auto;padding-top:8px;font-weight:700;color:var(--c)}
 /* 설명 없는 바로가기 카드: 같은 줄 강화 기대값 카드 높이에 다 맞추지 않고 빈칸을 절반쯤만 */
 @media(min-width:540px){.card:not(.enh){align-self:start;min-height:192px}}
-.enh{--c:light-dark(#4b3fd1,#9d8cff)}.alc{--c:light-dark(#7a1d45,#e07aa6)}.cook{--c:light-dark(#b4531a,#f0a065)}.mkt{--c:light-dark(#1f7a55,#5fd0a0)}.adm{--c:light-dark(#4a4560,#b9b2cc)}
+.enh{--c:light-dark(#4b3fd1,#9d8cff)}.alc{--c:light-dark(#7a1d45,#e07aa6)}.cook{--c:light-dark(#b4531a,#f0a065)}.mkt{--c:light-dark(#1f7a55,#5fd0a0)}.adm{--c:light-dark(#4a4560,#b9b2cc)}.xp{--c:light-dark(#3f8a12,#8fe04a)}
 footer{padding:0 max(5vw,16px) 40px;color:var(--mute);font-size:13px}
 /* 업데이트 소식: 마을 인원만, 줄마다 data-need로 권한 있는 내용만 */
 .news{display:none;padding:0 max(5vw,16px) clamp(28px,5vw,56px)}.news.ok{display:block}
@@ -65,14 +65,19 @@ footer{padding:0 max(5vw,16px) 40px;color:var(--mute);font-size:13px}
 <body>
 <nav class="sitenav"><div class="in"><a class="home" href="./">기린서버 생활 계산기</a><a href="enhance.html">강화 기대값</a><a href="market.html" data-need="member">재료 거래소</a><a href="cooking.html" data-need="요리사">요리</a><a href="alchemy.html" data-need="연금술사">연금술</a><a href="admin.html" data-need="운영자">운영자</a></div></nav>
 <header class="top"><div class="wrap">
-  <h1>기린서버 생활 계산기<span class="ver" style="font:500 14px/1 'Noto Sans KR',system-ui,sans-serif;opacity:.7;margin-left:10px;vertical-align:baseline;white-space:nowrap;letter-spacing:0">Ver.1.1.5</span></h1>
-  <p>강화 기대값은 열어놨습니다! 마을 인원은 로그인하면 더 많은 기능을 사용하실 수 있어요.</p>
+  <h1>기린서버 생활 계산기<span class="ver" style="font:500 14px/1 'Noto Sans KR',system-ui,sans-serif;opacity:.7;margin-left:10px;vertical-align:baseline;white-space:nowrap;letter-spacing:0">Ver.1.1.6</span></h1>
+  <p>강화 기대값·경험치 레벨 계산기는 열어놨습니다! 마을 인원은 로그인하면 더 많은 기능을 사용하실 수 있어요.</p>
 </div></header>
 <main><div class="wrap grid">
   <a class="card enh" href="enhance.html">
     <h2>강화 기대값</h2>
     <p>목표 단계까지 평균적으로 드는 쿠키·정수·보조 아이템</p>
     <ul><li>확정 돌파·하락 반영</li><li>보호의 돌·증폭석 설정</li><li>운 시뮬레이션</li></ul>
+    <span class="go">계산하러 가기 →</span>
+  </a>
+  <a class="card xp" href="xp.html">
+    <h2>경험치 레벨</h2>
+    <p>레벨별 필요 경험치와 목표 레벨까지 남은 경험치</p>
     <span class="go">계산하러 가기 →</span>
   </a>
   <a class="card mkt" href="market.html" data-need="member">
@@ -92,6 +97,11 @@ footer{padding:0 max(5vw,16px) 40px;color:var(--mute);font-size:13px}
 <section class="news" id="news"><div class="wrap">
   <h2>업데이트 소식</h2>
   <div class="box">
+    <div class="rel"><div><b>Ver.1.6.0</b><time datetime="2026-12-20">12월 20일</time></div><div>
+      <div class="pgs"><span class="pg home">메인 <small>1.1.5 → 1.1.6</small></span><span class="pg xp">경험치 레벨 <small>새 페이지 1.0.0</small></span></div><ul>
+      <li><a href="xp.html">경험치 레벨 계산기</a> 추가 (로그인 없이 누구나): 현재 → 목표 레벨까지 필요 경험치, 경험치로 레벨 계산, 레벨별 필요 경험치 표</li>
+      <li>위쪽 메뉴에 '경험치' 추가</li>
+    </ul></div></div>
     <div class="rel"><div><b>Ver.1.5.0</b><time datetime="2026-12-15">12월 15일</time></div><div>
       <div class="pgs"><span class="pg home">메인 <small>1.1.4 → 1.1.5</small></span><span class="pg enh">강화 기대값 <small>1.1.1 → 1.1.2</small></span><span class="pg mkt">재료 거래소 <small>1.0.2 → 1.0.3</small></span><span class="pg cook" data-need="요리사">요리 계산기 <small>1.1.0 → 1.2.0</small></span><span class="pg alc" data-need="연금술사">연금술 계산기 <small>1.1.0 → 1.2.0</small></span></div><ul>
       <li>강화 기대값에 +16 이상 전 서버 공지, 도구 효과 적용 조건(손에 들 때만, 개척지 기술·축복 미적용) 안내 추가</li>

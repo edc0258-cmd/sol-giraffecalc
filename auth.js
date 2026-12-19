@@ -1,4 +1,4 @@
-// 기린서버 생활 계산기 — 공통 로그인·권한 처리 · auth.js 1.2.0 (버전 표시 없는 파일: 바꿀 때 이 숫자를 올림)
+// 기린서버 생활 계산기 — 공통 로그인·권한 처리 · auth.js 1.3.0 (버전 표시 없는 파일: 바꿀 때 이 숫자를 올림)
 (()=>{
   if(window.Auth&&window.Auth.__v){const n=()=>window.Auth.nav();document.readyState==='loading'?document.addEventListener('DOMContentLoaded',n,{once:true}):n();return}
   const cfg=window.SB_CONFIG||{};
@@ -46,6 +46,7 @@
   // 위쪽 메뉴 아이콘 — 링크 주소로 골라 글자 앞에 붙여요.
   const ICON={'./':'<path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/>',
     'enhance.html':'<path d="M12 3l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.4 6.8 19.2l1-5.9L3.5 9.2l5.9-.8z"/>',
+    'xp.html':'<circle cx="12" cy="12" r="8"/><path d="M9 9l6 6M15 9l-6 6"/>',
     'market.html':'<path d="M4 8h14l-3-3M20 16H6l3 3"/>',
     'cooking.html':'<path d="M4 11h16v4a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM2 11h20M9 7c0-1.2 1.2-1.2 1.2-2.6M14 7c0-1.2 1.2-1.2 1.2-2.6"/>',
     'alchemy.html':'<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3M7.4 15h9.2"/>',
@@ -53,6 +54,8 @@
   const iconCss=`.sitenav .in>a{gap:7px}.sitenav .sn-ic{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;opacity:.85}
 .sitenav a[aria-current] .sn-ic,.sitenav .home .sn-ic{opacity:1}`;
   function icons(){
+    // 경험치 계산기(누구나): 메뉴에 없는 페이지면 강화 기대값 옆에 넣어요.
+    {const e=document.querySelector('.sitenav .in>a[href="enhance.html"]');if(e&&!document.querySelector('.sitenav a[href="xp.html"]'))e.insertAdjacentHTML('afterend','<a href="xp.html">경험치</a>')}
     if(!document.getElementById('nav-ic-css')){const s=document.createElement('style');s.id='nav-ic-css';s.textContent=iconCss;document.head.appendChild(s)}
     for(const a of document.querySelectorAll('.sitenav .in>a')){
       const p=ICON[a.getAttribute('href')];
