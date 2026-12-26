@@ -11,12 +11,9 @@
 :root{color-scheme:light dark;--bg:light-dark(#f6f4f0,#121017);--ink:light-dark(#1b1820,#f0edf4);--mute:light-dark(#655f6d,#a59fae);--card:light-dark(#fff,#1d1a24);--line:light-dark(#e2ddd6,#302b39);--gold:#f2c14e}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif}
-.top{background:#14121c;color:#fff;padding:clamp(40px,7vw,88px) max(5vw,16px) clamp(32px,5vw,56px)}
 .wrap{max-width:1040px;margin:0 auto}
 h1,h2{font-family:"DHsite","Do Hyeon",sans-serif;font-weight:400;line-height:1.05;margin:0}
-h1{font-size:clamp(38px,7vw,64px);text-wrap:balance}
 h1 small{font-family:"Noto Sans KR",sans-serif;font-size:16px;font-weight:500;color:#c9c4d6;margin-left:8px;white-space:nowrap}
-.top p{color:#c9c4d6;margin:14px 0 0;max-width:46ch}
 main{padding:clamp(28px,5vw,56px) max(5vw,16px)}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
 a.card[data-need]{display:none}a.card[data-need].ok{display:flex}.lock{display:none;background:var(--card);border:1px dashed var(--line);border-radius:14px;padding:22px;color:var(--mute)}.lock.ok{display:block}.lock b{color:var(--ink)}.lock .myid{display:inline-flex;align-items:center;gap:10px;margin-top:12px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:6px 6px 6px 14px}.lock .myid b{font-size:17px;letter-spacing:.02em;font-variant-numeric:tabular-nums}.lock .myid button{margin:0;min-height:34px;padding:0 12px;font-size:14px}.lock button{margin-top:12px;font:700 15px "Noto Sans KR",sans-serif;min-height:42px;padding:0 16px;border-radius:10px;border:0;cursor:pointer;background:#5865F2;color:#fff}
@@ -29,8 +26,7 @@ a.card:focus-visible{outline:3px solid var(--c);outline-offset:3px}
 .card .go{margin-top:auto;padding-top:8px;font-weight:700;color:var(--c)}
 /* 설명 없는 바로가기 카드: 같은 줄 강화 기대값 카드 높이에 다 맞추지 않고 빈칸을 절반쯤만 */
 @media(min-width:540px){.card:not(.enh){align-self:start;min-height:192px}}
-.enh{--c:light-dark(#4b3fd1,#9d8cff)}.alc{--c:light-dark(#7a1d45,#e07aa6)}.cook{--c:light-dark(#b4531a,#f0a065)}.mkt{--c:light-dark(#1f7a55,#5fd0a0)}.adm{--c:light-dark(#4a4560,#b9b2cc)}.xp{--c:light-dark(#3f8a12,#8fe04a)}
-footer{padding:0 max(5vw,16px) 40px;color:var(--mute);font-size:13px}
+.enh{--c:light-dark(#4b3fd1,#9d8cff)}.alc{--c:light-dark(#7a1d45,#e07aa6)}.cook{--c:light-dark(#b4531a,#f0a065)}.mkt{--c:light-dark(#1f7a55,#5fd0a0)}.adm{--c:light-dark(#4a4560,#b9b2cc)}.xp{--c:light-dark(#3f8a12,#8fe04a)}.tip{--c:light-dark(#8a6100,#f2c14e)}
 /* 업데이트 소식: 마을 인원만, 줄마다 data-need로 권한 있는 내용만 */
 .news{display:none;padding:0 max(5vw,16px) clamp(28px,5vw,56px)}.news.ok{display:block}
 .news h2{font-size:30px;margin-bottom:14px}
@@ -63,11 +59,11 @@ footer{padding:0 max(5vw,16px) 40px;color:var(--mute);font-size:13px}
 <style id="dh-site">@font-face{font-family:"DHsite";src:url("fonts/do-hyeon-site.woff2") format("woff2");font-display:block}</style>
 </head>
 <body>
-<nav class="sitenav"><div class="in"><a class="home" href="./">기린서버 생활 계산기</a><a href="enhance.html">강화 기대값</a><a href="market.html" data-need="member">재료 거래소</a><a href="cooking.html" data-need="요리사">요리</a><a href="alchemy.html" data-need="연금술사">연금술</a><a href="admin.html" data-need="운영자">운영자</a></div></nav>
-<header class="top"><div class="wrap">
-  <h1>기린서버 생활 계산기<span class="ver" style="font:500 14px/1 'Noto Sans KR',system-ui,sans-serif;opacity:.7;margin-left:10px;vertical-align:baseline;white-space:nowrap;letter-spacing:0">Ver.1.1.7</span></h1>
+<nav class="sitenav"><div class="in"><a class="home" href="./">기린서버 생활 계산기</a><a href="enhance.html">강화 기대값</a><a href="market.html" data-need="member">거래소</a><a href="cooking.html" data-need="요리사">요리</a><a href="alchemy.html" data-need="연금술사">연금술</a><a href="admin.html" data-need="운영자">운영자</a></div></nav>
+<div class="dh-hero">
+  <h1>기린서버 생활 계산기<span class="ver" style="font:500 14px/1 'Noto Sans KR',system-ui,sans-serif;opacity:.7;margin-left:10px;vertical-align:baseline;white-space:nowrap;letter-spacing:0">Ver.1.2.0</span></h1>
   <p>강화 기대값·경험치 레벨 계산기는 열어놨습니다! 마을 인원은 로그인하면 더 많은 기능을 사용하실 수 있어요.</p>
-</div></header>
+</div>
 <main><div class="wrap grid">
   <a class="card enh" href="enhance.html">
     <h2>강화 기대값</h2>
@@ -80,8 +76,12 @@ footer{padding:0 max(5vw,16px) 40px;color:var(--mute);font-size:13px}
     <p>레벨별 필요 경험치와 목표 레벨까지 남은 경험치</p>
     <span class="go">계산하러 가기 →</span>
   </a>
-  <a class="card mkt" href="market.html" data-need="member">
-    <h2>재료 거래소</h2>
+  <a class="card tip" href="tips.html" data-need="꿀팁 보기">
+    <h2>꿀팁</h2>
+    <span class="go">꿀팁 보러 가기 →</span>
+  </a>
+  <a class="card mkt" href="market.html" data-need="job">
+    <h2>거래소</h2>
     <span class="go">거래소로 이동 →</span>
   </a>
   <a class="card cook" href="cooking.html" data-need="요리사">
@@ -97,6 +97,24 @@ footer{padding:0 max(5vw,16px) 40px;color:var(--mute);font-size:13px}
 <section class="news" id="news"><div class="wrap">
   <h2>업데이트 소식</h2>
   <div class="box">
+    <div class="rel"><div><b>Ver.1.7.0</b><time datetime="2026-12-26">12월 26일</time></div><div>
+      <div class="pgs"><span class="pg home">메인 <small>1.1.7 → 1.2.0</small></span><span class="pg mkt">거래소 <small>1.0.3 → 2.0.0</small></span><span class="pg tip" data-need="꿀팁 보기">꿀팁 <small>새 페이지 1.0.0</small></span><span class="pg cook" data-need="요리사">요리 계산기 <small>1.2.1 → 1.3.0</small></span><span class="pg alc" data-need="연금술사">연금술 계산기 <small>1.2.1 → 1.3.0</small></span><span class="pg home" data-need="운영자">운영자 <small>1.0.1 → 1.1.0</small></span></div><ul>
+      <li>도트 마을 배경의 새 위쪽 메뉴와 아래쪽 화면 적용, 마크 닉네임으로 캐릭터 얼굴 표시</li>
+      <li>'재료 거래소'를 '거래소'로 이름 변경, 판매 글 대신 현황판 방식으로 개편</li>
+      <li data-need="농부">거래소에서 키우는 중인 작물과 인게임 재고 표시, 요리사가 필요한 작물 확인</li>
+      <li data-need="어부">거래소에서 작업 중인 미끼와 인게임 재고 표시, 요리사가 필요한 물고기 확인</li>
+      <li data-need="광부">거래소에서 광물 재고 있음 표시, 연금술사가 부족한 순수한 광물 확인, 판매 기록 기간·구매자 검색</li>
+      <li data-need="목수">거래소에서 심재별 재고 표시, 연금술사가 부족한 심재 확인, 판매 기록 기간·품목·구매자 검색</li>
+      <li data-need="요리사">거래소에서 요리 중·필요·키우지 않기 표시, 농부·어부별 재고 확인과 구매 완료</li>
+      <li data-need="연금술사">거래소에서 부족한 광물·심재 표시, 광부·목수별 재고 확인과 구매 완료(구매 총액 입력 가능)</li>
+      <li>거래소 '유틸' 탭 추가: 레몬에이드·비약 재고 요청, 요청이 들어오면 요리사·연금술사에게 모든 페이지에서 알림</li>
+      <li data-need="꿀팁 보기"><a href="tips.html">꿀팁</a> 페이지 추가</li>
+      <li data-need="요리사">요리 계산기 요리 하나만 골라 계산, '요리 중'을 켜면 거래소 재료에 자동 표시, 도감·갈증 효과 추가</li>
+      <li data-need="요리사">요리 계산기 송어 버터구이·무조림·우렁 쌈밥 등급 계산과 레몬에이드 제작 시간(70초) 수정, 재고 소진 비교·보유 수량 칸 제외</li>
+      <li data-need="연금술사">연금술 계산기 비약 하나만 골라 계산, 제작 시간 자동 계산, 도감·갈증 효과 추가</li>
+      <li data-need="연금술사">연금술 계산기 순수한 광물 기준으로 정리, 재고 소진 비교·보유 수량 칸 제외</li>
+      <li data-need="운영자">운영자 페이지에 '꿀팁 보기' 권한과 '사이트 꾸미기'(헤더·푸터 그림 바꾸기) 추가</li>
+    </ul></div></div>
     <div class="rel"><div><b>Ver.1.6.1</b><time datetime="2026-12-20">12월 20일</time></div><div>
       <div class="pgs"><span class="pg home">메인 <small>1.1.6 → 1.1.7</small></span><span class="pg cook" data-need="요리사">요리 계산기 <small>1.2.0 → 1.2.1</small></span><span class="pg alc" data-need="연금술사">연금술 계산기 <small>1.2.0 → 1.2.1</small></span></div><ul>
       <li data-need="요리사">요리 계산기 등급별 판매가 아래에 위키 상점 판매 기준가 대비 시세 오름·내림(%) 표시 추가</li>
@@ -165,7 +183,6 @@ footer{padding:0 max(5vw,16px) 40px;color:var(--mute);font-size:13px}
     </ul></div></div>
   </div>
 </div></section>
-<footer><div class="wrap">수치는 기린서버 위키 기준이며, 위키에 없는 값은 각 계산기의 '계산 기준'에 적어 두었어요. · <a href="install.html" style="color:inherit">몽글 앱 설치</a></div></footer>
 <script>
 {
 const cards=[...document.querySelectorAll('a.card[data-need]')],lock=document.getElementById('lock');
@@ -173,11 +190,11 @@ function draw(){
   const A=window.Auth;if(!A)return;const i=A.info();
   cards.forEach(c=>c.classList.toggle('ok',A.can(c.dataset.need)));
   const news=document.getElementById('news');
-  news.classList.toggle('ok',i.configured&&A.can('member'));
+  news.classList.toggle('ok',i.configured&&A.can('job'));
   news.querySelectorAll('[data-need]').forEach(l=>l.classList.toggle('ok',A.can(l.dataset.need)));
   news.querySelectorAll('.rel').forEach(r=>r.classList.toggle('empty',!r.querySelector('li:not([data-need]),li.ok')));
   let h='';
-  if(i.configured&&!i.user)h='<b>마을 사람이신가요?</b><br>디스코드로 로그인하면 재료 거래소 등 더 많은 기능을 쓸 수 있어요.<br><button type="button" id="lk">디스코드로 로그인</button>';
+  if(i.configured&&!i.user)h='<b>마을 사람이신가요?</b><br>디스코드로 로그인하면 거래소 등 더 많은 기능을 쓸 수 있어요.<br><button type="button" id="lk">디스코드로 로그인</button>';
   else if(i.configured&&!i.member)h='<b>아직 마을 명단에 없어요.</b><br>아래 디스코드 ID를 운영자에게 보내 명단에 추가해 달라고 해 주세요. 추가된 뒤 새로고침하면 더 많은 기능이 열려요.'+(i.discordId?`<div class="myid"><b>${A.esc(i.discordId)}</b><button type="button" id="cpid" data-v="${A.esc(i.discordId)}">복사</button></div>`:'');
   lock.innerHTML=h;lock.classList.toggle('ok',!!h);
   const b=document.getElementById('lk');if(b)b.onclick=A.login;

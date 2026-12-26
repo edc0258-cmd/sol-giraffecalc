@@ -48,7 +48,8 @@ td.id{font-variant-numeric:tabular-nums;color:var(--mute);font-size:14px;white-s
 #memSec.folded .memhead>:not(h2),#memSec.folded .add,#memSec.folded #aErr,#memSec.folded #mem tr:not(.adm){display:none}
 #memSec.folded #mem tr.adm{display:table-row}
 #blkSec.folded #blk{display:none}
-#blkSec h2{margin:0}
+#decoSec.folded .deco,#decoSec.folded .decobar,#decoSec.folded #decoView{display:none}
+#blkSec h2,#decoSec h2{margin:0}
 .add+.small.err:empty{display:none}
 .rqh .bts{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
 .rqh button.ghost{background:transparent;color:var(--mute);border:1px solid var(--line)}
@@ -65,6 +66,18 @@ td.id{font-variant-numeric:tabular-nums;color:var(--mute);font-size:14px;white-s
 .file b{font-size:17px}
 .file label.up{display:inline-flex;align-items:center;justify-content:center;min-height:40px;border-radius:9px;background:var(--acc);color:#fff;font-weight:700;font-size:14px;cursor:pointer;width:max-content;padding:0 14px}
 .file input{position:absolute;opacity:0;width:1px;height:1px}
+/* 사이트 꾸미기 */
+.deco{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-top:10px}
+.slot{background:var(--card);border-radius:12px;padding:14px;display:grid;gap:10px;align-content:start}
+.slot .pv{display:block;width:100%;height:84px;object-fit:contain;background:light-dark(#e4e0ea,#2a2733);border-radius:8px}
+.slot b small{font-weight:400;color:var(--mute);margin-left:6px;font-size:13px}
+.slot .bts,.decobar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.slot .up{position:relative;display:inline-flex;align-items:center;min-height:38px;padding:0 14px;border-radius:9px;background:var(--acc);color:light-dark(#fff,#14121c);font-weight:700;font-size:14px;cursor:pointer}
+.slot .up:focus-within{outline:3px solid var(--acc);outline-offset:2px}
+.slot .up input{position:absolute;opacity:0;width:1px;height:1px}
+.slot .rg{display:grid;grid-template-columns:5.5em 1fr;gap:8px;align-items:center;font-size:14px}.slot .rg input{width:100%;accent-color:var(--acc)}
+.decobar{margin-top:14px}
+#decoView{display:block;width:100%;height:480px;margin-top:12px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw}
 #toast.on{opacity:1}
 @media(max-width:700px){.add{grid-template-columns:minmax(0,1fr)}td,th{padding:6px 4px}}
@@ -84,9 +97,9 @@ td.id{font-variant-numeric:tabular-nums;color:var(--mute);font-size:14px;white-s
 <style id="dh-site">@font-face{font-family:"DHsite";src:url("fonts/do-hyeon-site.woff2") format("woff2");font-display:block}</style>
 </head>
 <body>
-<nav class="sitenav"><div class="in"><a class="home" href="./">기린서버 생활 계산기</a><a href="enhance.html">강화 기대값</a><a href="market.html" data-need="member">재료 거래소</a><a href="cooking.html" data-need="요리사">요리</a><a href="alchemy.html" data-need="연금술사">연금술</a><a href="admin.html" data-need="운영자" aria-current="page">운영자</a></div></nav>
+<nav class="sitenav"><div class="in"><a class="home" href="./">기린서버 생활 계산기</a><a href="enhance.html">강화 기대값</a><a href="market.html" data-need="member">거래소</a><a href="cooking.html" data-need="요리사">요리</a><a href="alchemy.html" data-need="연금술사">연금술</a><a href="admin.html" data-need="운영자" aria-current="page">운영자</a></div></nav>
 <header class="band top"><div class="wrap">
-  <h1>운영자 페이지<span class="ver" style="font:500 14px/1 'Noto Sans KR',system-ui,sans-serif;opacity:.7;margin-left:10px;vertical-align:baseline;white-space:nowrap;letter-spacing:0">Ver.1.0.1</span></h1>
+  <h1>운영자 페이지<span class="ver" style="font:500 14px/1 'Noto Sans KR',system-ui,sans-serif;opacity:.7;margin-left:10px;vertical-align:baseline;white-space:nowrap;letter-spacing:0">Ver.1.1.0</span></h1>
 </div></header>
 <div id="gate"></div>
 <div id="app" hidden>
@@ -110,6 +123,12 @@ td.id{font-variant-numeric:tabular-nums;color:var(--mute);font-size:14px;white-s
   <p class="small err" id="aErr" role="alert"></p>
   <div class="scroll"><table><thead><tr><th style="width:15%">이름</th><th style="width:15%">마크 닉네임</th><th>디스코드 ID</th><th>권한</th><th></th></tr></thead><tbody id="mem"></tbody></table></div>
 </div></section>
+<section class="band" id="decoSec"><div class="wrap">
+  <h2><button type="button" class="foldbtn" data-sec="deco" aria-expanded="false">사이트 꾸미기<span class="chev" aria-hidden="true"></span></button></h2>
+  <div class="deco" id="deco"></div>
+  <div class="decobar"><button type="button" id="decoSave" disabled>저장</button><button type="button" class="ghost" id="decoUndo" disabled>바꾼 것 취소</button><span class="small" id="decoMsg" role="status"></span></div>
+  <iframe id="decoView" title="사이트 꾸미기 미리보기" src="./" loading="lazy"></iframe>
+</div></section>
 <section class="band" id="blkSec"><div class="wrap">
   <h2><button type="button" class="foldbtn" data-sec="blk" aria-expanded="false">권한 없음 <span class="cnt" id="blkCnt"></span><span class="chev" aria-hidden="true"></span></button></h2>
   <div class="req" id="blk"></div>
@@ -119,7 +138,7 @@ td.id{font-variant-numeric:tabular-nums;color:var(--mute);font-size:14px;white-s
 <script>
 {
 const A=window.Auth,sb=A&&A.sb,$=id=>document.getElementById(id),esc=A?A.esc:s=>s;
-const ROLES=['농부','어부','광부','목수','요리사','연금술사','운영자'];
+const ROLES=['농부','어부','광부','목수','요리사','연금술사','꿀팁 보기','운영자'];
 const FILES=[['alchemy.html','연금술 계산기'],['cooking.html','요리 계산기']];
 let members=[];
 const toast=(t,bad)=>{const e=$('toast');e.textContent=t;e.style.background=bad?'var(--warn)':'';e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2600)};
@@ -165,6 +184,50 @@ async function loadFiles(){
   const have={};(data||[]).forEach(o=>have[o.name]=o);
   $('files').innerHTML=FILES.map(([f,t])=>{const o=have[f],at=o&&(o.updated_at||o.created_at);return `<div class="file"><b>${t}</b><span class="small">${f}</span><span class="small ${o?'okm':'err'}">${error?'목록 불러오기 실패':o?'올라가 있음'+(at?' · '+new Date(at).toLocaleString('ko-KR'):''):'아직 안 올라감'}</span><label class="up">파일 올리기<input type="file" accept=".html,text/html" data-file="${f}"></label></div>`}).join('');
 }
+// 사이트 꾸미기: 고르면 아래 미리보기에만 보이고, 저장을 눌러야 모두에게 보여요.
+const SLOTS=[['head','헤더 배경','1920×368'],['char','헤더 캐릭터','투명 PNG'],['foot','푸터 배경','1920×400'],['logo','로고','정사각형']];
+const EXT={'image/png':'png','image/jpeg':'jpg','image/webp':'webp','image/gif':'gif'};
+let D=null,decoBusy=false;  // D = {imgs:{칸:저장된 파일 이름}, files:{칸:새 파일}, urls:{칸:보여 줄 주소}, pos}
+function decoReset(){if(D)for(const k in D.files)URL.revokeObjectURL(D.urls[k]);const s=A.deco.get();D={imgs:s.imgs,files:{},urls:Object.fromEntries(Object.entries(s.imgs).map(([k,n])=>[k,A.deco.url(n)])),pos:s.pos}}
+const decoDirty=()=>{const s=A.deco.get();return Object.keys(D.files).length>0||SLOTS.some(([k])=>(D.imgs[k]||'')!==(s.imgs[k]||''))||['h','x'].some(k=>D.pos[k]!==s.pos[k])};
+function decoShow(){
+  const w=$('decoView').contentWindow;try{if(w&&w.Auth&&w.Auth.deco)w.Auth.deco.show({urls:{...D.urls},pos:{...D.pos}})}catch(e){}
+  const d=decoDirty();$('decoSave').disabled=$('decoUndo').disabled=!d||decoBusy;$('decoMsg').textContent=decoBusy?'저장 중…':d?'아직 저장 안 됨.':'';
+}
+function drawDeco(){
+  const R=A.deco.range;
+  $('deco').innerHTML=SLOTS.map(([k,t,z])=>`<div class="slot"><img class="pv" src="${esc(D.urls[k]||A.deco.defaults[k])}" alt=""><b>${t}<small>${z}</small></b><div class="bts"><label class="up">바꾸기<input type="file" accept="${Object.keys(EXT).join(',')}" data-deco-file="${k}" aria-label="${t} 바꾸기"></label><button type="button" class="ghost" data-deco-reset="${k}"${D.urls[k]||(k==='char'&&(D.pos.h!=null||D.pos.x!=null))?'':' disabled'}>기본 그림으로</button></div>${k==='char'?[['h','크기'],['x','좌우 (PC)']].map(([p,l])=>`<label class="rg">${l}<input type="range" min="${R[p][0]}" max="${R[p][1]}" value="${D.pos[p]??R[p][2]}" data-deco-pos="${p}"></label>`).join(''):''}</div>`).join('');
+  decoShow();
+}
+const decoLook=k=>{const w=$('decoView').contentWindow;try{w.scrollTo(0,k==='foot'?1e6:0)}catch(e){}};
+async function saveDeco(){
+  const old=A.deco.get(),B=sb.storage.from('site'),up=[],imgs={...D.imgs};
+  decoBusy=true;decoShow();$('deco').inert=true;let err=null;
+  try{
+    for(const k in D.files){const f=D.files[k],n=`${k}-${Date.now()}.${EXT[f.type]}`;
+      const {error}=await B.upload(n,f,{contentType:f.type,cacheControl:'31536000'});if(error)throw error;up.push(n);imgs[k]=n}
+    const {error}=await B.upload('deco.json',new Blob([JSON.stringify({imgs,pos:D.pos})],{type:'application/json'}),{upsert:true,contentType:'application/json',cacheControl:'0'});if(error)throw error;
+  }catch(e){err=e}
+  decoBusy=false;$('deco').inert=false;
+  if(err){if(up.length)await B.remove(up);decoShow();toast(/bucket/i.test(err.message||'')?"저장 실패. Supabase에서 '사이트 꾸미기' SQL 실행 필요.":friendly(err),1);return}
+  A.deco.set({imgs,pos:D.pos});
+  const gone=Object.values(old.imgs).filter(n=>!Object.values(imgs).includes(n));if(gone.length)await B.remove(gone);
+  decoReset();drawDeco();toast('사이트 꾸미기 저장 완료.');
+}
+function wireDeco(){
+  $('deco').addEventListener('change',async e=>{const t=e.target,k=t.dataset.decoFile;if(t.dataset.decoPos){drawDeco();return}if(!k)return;const f=t.files[0];t.value='';if(!f)return;
+    if(!EXT[f.type]){toast('PNG, JPG, WEBP, GIF 그림만 가능.',1);return}
+    if(f.size>3*1024*1024){toast('그림 크기는 3MB까지 가능.',1);return}
+    const u=URL.createObjectURL(f),im=new Image();im.src=u;try{await im.decode()}catch(x){URL.revokeObjectURL(u);toast('그림 파일 열기 실패. 다른 파일 선택 필요.',1);return}
+    if(D.files[k])URL.revokeObjectURL(D.urls[k]);D.files[k]=f;D.urls[k]=u;drawDeco();decoLook(k)});
+  $('deco').addEventListener('input',e=>{const p=e.target.dataset.decoPos;if(p){D.pos[p]=+e.target.value;decoShow();decoLook('char')}});
+  $('deco').addEventListener('click',e=>{const k=e.target.dataset.decoReset;if(!k)return;if(D.files[k])URL.revokeObjectURL(D.urls[k]);delete D.files[k];delete D.urls[k];delete D.imgs[k];if(k==='char')D.pos={};drawDeco();decoLook(k)});
+  $('decoSave').onclick=saveDeco;$('decoUndo').onclick=()=>{decoReset();drawDeco()};
+  $('decoView').addEventListener('load',()=>{if(D)decoShow()});
+  addEventListener('beforeunload',e=>{if(D&&decoDirty())e.preventDefault()});
+}
+async function loadDecoForm(){await A.deco.ready;if(D&&decoDirty())return;decoReset();drawDeco()}
+
 async function addMember(id,name,roles,mc){
   id=String(id).trim();
   if(!/^\d{15,21}$/.test(id))return '디스코드 ID는 15~21자리 숫자.';
@@ -173,9 +236,9 @@ async function addMember(id,name,roles,mc){
   await Promise.all([loadMembers(),loadReq(),loadBlocked()]);return '';
 }
 
-// 접기: 마을 인원은 기본 펼침(접어도 운영자는 계속 보임), 권한 없음은 기본 접힘. 브라우저에 기억해요.
-let FOLD={mem:false,blk:true};try{FOLD={...FOLD,...JSON.parse(localStorage.getItem('admin-fold')||'{}')}}catch(e){}
-const applyFold=()=>{for(const k of ['mem','blk']){$(k+'Sec').classList.toggle('folded',!!FOLD[k]);const b=document.querySelector(`.foldbtn[data-sec="${k}"]`);if(b)b.setAttribute('aria-expanded',!FOLD[k])}};
+// 접기: 마을 인원은 기본 펼침(접어도 운영자는 계속 보임), 사이트 꾸미기·권한 없음은 기본 접힘. 브라우저에 기억해요.
+let FOLD={mem:false,deco:true,blk:true};try{FOLD={...FOLD,...JSON.parse(localStorage.getItem('admin-fold')||'{}')}}catch(e){}
+const applyFold=()=>{for(const k of ['mem','deco','blk']){$(k+'Sec').classList.toggle('folded',!!FOLD[k]);const b=document.querySelector(`.foldbtn[data-sec="${k}"]`);if(b)b.setAttribute('aria-expanded',!FOLD[k])}};
 function wire(){
   applyFold();
   for(const b of document.querySelectorAll('.foldbtn[data-sec]'))b.addEventListener('click',()=>{FOLD[b.dataset.sec]=!FOLD[b.dataset.sec];try{localStorage.setItem('admin-fold',JSON.stringify(FOLD))}catch(e){}applyFold()});
@@ -240,8 +303,8 @@ async function init(){
   if(!A)return;
   await A.ready;
   if(!sb){$('gate').innerHTML='<p class="small" style="text-align:center;padding:40px 16px">config.js에 Supabase 주소와 키 입력 필요 (미입력 시 운영자 페이지 이용 불가).</p>';return}
-  const show=async()=>{const ok=A.gate($('gate'),'운영자','운영자 페이지');$('app').hidden=!ok;if(ok){$('gate').innerHTML='';await Promise.all([loadMembers(),loadReq(),loadBlocked(),loadFiles()])}};
-  wire();await show();A.onChange(show);
+  const show=async()=>{const ok=A.gate($('gate'),'운영자','운영자 페이지');$('app').hidden=!ok;if(ok){$('gate').innerHTML='';await Promise.all([loadMembers(),loadReq(),loadBlocked(),loadFiles(),loadDecoForm()])}};
+  wire();wireDeco();await show();A.onChange(show);
 }
 init();
 }
