@@ -1,4 +1,4 @@
-// 기린서버 생활 계산기 — 공통 로그인·권한 처리 · auth.js 1.4.0 (버전 표시 없는 파일: 바꿀 때 이 숫자를 올림)
+// 기린서버 생활 계산기 — 공통 로그인·권한 처리 · auth.js 1.5.0 (버전 표시 없는 파일: 바꿀 때 이 숫자를 올림)
 (()=>{
   if(window.Auth&&window.Auth.__v){const n=()=>window.Auth.nav();document.readyState==='loading'?document.addEventListener('DOMContentLoaded',n,{once:true}):n();return}
   const cfg=window.SB_CONFIG||{};
@@ -91,6 +91,9 @@ body{min-height:100vh}
 .df ul{list-style:none;margin:0;padding:0}.df li a{display:inline-flex;align-items:center;min-height:36px;font-size:15px;color:inherit;text-decoration:underline;text-decoration-color:#c98a52;text-underline-offset:5px;white-space:nowrap}.df li a:hover{color:#ffd24d}
 .dh-alert{position:sticky;top:62px;z-index:45;box-shadow:0 4px 10px #0002;display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;box-sizing:border-box;padding:10px max(16px,calc((100% - 1192px)/2));font:16px/1.45 "Noto Sans KR",system-ui,sans-serif;background:light-dark(#fdecea,#3a1d18);color:light-dark(#1b1820,#f0edf4);border-bottom:2px solid light-dark(#b23a20,#ff9a80)}.dh-alert[hidden]{display:none}
 .dh-alert div{flex:1 1 200px;min-width:0}.dh-alert b{color:light-dark(#a8321a,#ff9a80);margin-right:10px}.dh-alert a{display:inline-flex;align-items:center;min-height:38px;padding:0 14px;border-radius:10px;background:light-dark(#a8321a,#ff9a80);color:light-dark(#fff,#2b120c);font-weight:700;font-size:15px;text-decoration:none;white-space:nowrap}.dh-alert a:focus-visible{outline:3px solid currentColor;outline-offset:2px}
+.dh-sale{position:fixed;right:16px;bottom:16px;z-index:70;box-sizing:border-box;width:min(360px,calc(100vw - 32px));padding:14px 16px;border-radius:14px;border:2px solid light-dark(#1f7a55,#5fd0a0);background:light-dark(#fff,#1a221e);color:light-dark(#16201b,#ecf2ee);box-shadow:0 8px 28px #0005;font:15px/1.45 "Noto Sans KR",system-ui,sans-serif;text-align:left}.dh-sale[hidden]{display:none}
+.dh-sale .t{font-size:18px;color:light-dark(#1f7a55,#5fd0a0)}.dh-sale ul{list-style:none;margin:6px 0 0;padding:0}.dh-sale li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;padding:7px 0;border-top:1px solid light-dark(#dce5df,#2b3731)}.dh-sale li:first-child{border:0}.dh-sale li span{grid-column:1/-1;overflow-wrap:anywhere}.dh-sale li small{grid-area:1/2;font-size:13px;opacity:.75;white-space:nowrap;align-self:center}.dh-sale p{margin:0 0 4px;font-size:13px;opacity:.75}
+.dh-sale div{display:flex;gap:8px;margin-top:8px}.dh-sale a,.dh-sale button{flex:1;display:flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:42px;margin:0;padding:0 10px;border-radius:10px;border:1px solid light-dark(#1f7a55,#5fd0a0);background:none;color:light-dark(#1f7a55,#5fd0a0);font:700 15px "Noto Sans KR",sans-serif;text-decoration:none;cursor:pointer}.dh-sale button{background:light-dark(#1f7a55,#5fd0a0);color:light-dark(#fff,#111613)}.dh-sale :focus-visible{outline:3px solid currentColor;outline-offset:2px}
 .by-sig{margin:14px 0 0;text-align:right;font-size:13px;font-weight:500;color:#e3d2c4}`;
   function village(){
     if(!document.body)return;
@@ -159,10 +162,25 @@ body{min-height:100vh}
 
   // 마크 닉네임으로 캐릭터 얼굴 그림을 만들어요 (mc-heads.net). 닉네임이 없거나 형식이 안 맞거나 그림을 못 받으면 기린 얼굴.
   const NOFACE='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8" shape-rendering="crispEdges"><path fill="#a5dbe8" d="M0 0h8v8H0z"/><path fill="#8a5228" d="M2 0h1v1H2zM5 0h1v1H5z"/><path fill="#f6c552" d="M1 1h6v7H1zM0 2h8v1H0z"/><path fill="#b0692f" d="M1 1h1v1H1zM6 1h1v1H6zM3 2h2v1H3z"/><path fill="#2b1d3a" d="M2 3h1v2H2zM5 3h1v2H5z"/><path fill="#ffe7ae" d="M2 5h4v3H2z"/><path fill="#8a5228" d="M3 6h1v1H3zM4 6h1v1H4z"/></svg>');
-  const face=n=>`<img class="face" src="${/^\w{3,16}$/.test(n||'')?`https://mc-heads.net/avatar/${n}/64`:NOFACE}" alt="" width="40" height="40" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src=Auth.noface">`;
+  // 닉네임에 섞인 빈칸이나 안 보이는 글자는 빼고 찾아요.
+  // mc-heads는 스킨을 잠깐 못 찾으면 기본 얼굴(스티브)을 6시간 동안 그대로 내줘요. 저장은 크기마다 따로라서,
+  // 기본 얼굴이 오면 크기를 바꿔 한 번 더 받아요(크기는 1시간마다 바뀜). 아예 못 받으면 3초 뒤 한 번 더, 그래도 안 되면 기린 얼굴.
+  const faceAlt={},faceUrl=(n,z)=>`https://mc-heads.net/avatar/${n}/${z}`,faceZ=()=>65+new Date().getHours();
+  const face=n=>{n=String(n||'').replace(/[\s\u200b-\u200f\u2060\ufeff]/g,'');const ok=/^\w{3,16}$/.test(n);
+    return `<img class="face" src="${ok?faceAlt[n]||faceUrl(n,64):NOFACE}"${ok?` data-n="${n}" crossorigin="anonymous" onload="Auth.faceOk(this)"`:''} alt="" width="40" height="40" referrerpolicy="no-referrer" onerror="Auth.faceErr(this)">`};
+  function faceOk(i){
+    const n=i.dataset.n;if(!n||i.dataset.r||faceAlt[n]||!i.src.startsWith('https:'))return;
+    try{const c=document.createElement('canvas');c.width=c.height=8;const x=c.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(i,0,0,8,8);
+      const d=x.getImageData(0,0,8,8).data;
+      if([[12,40,28,11],[132,255,255,255],[136,82,61,137]].every(([p,...v])=>v.every((q,k)=>Math.abs(d[p+k]-q)<4))){i.dataset.r=1;i.src=faceAlt[n]=faceUrl(n,faceZ())}}catch(e){}
+  }
+  function faceErr(i){
+    const n=i.dataset.n;i.src=NOFACE;if(!n||i.dataset.e)return;i.dataset.e=1;delete faceAlt[n];
+    setTimeout(()=>{if(i.isConnected){i.removeAttribute('crossorigin');i.src=faceUrl(n,faceZ())}},3000);
+  }
 
   // ── 유틸 재고 요청 경고: 요리사(레몬에이드)·연금술사(비약)에게 모든 페이지의 헤더 바로 아래에 보여요 ──
-  const UTIL_OF={'요리사':n=>n==='레몬에이드','연금술사':n=>/비약$/.test(n)};
+  const UTIL_OF={'요리사':n=>n==='레몬에이드','연금술사':n=>/비약$/.test(n)&&n!=='토트의 비약'};
   let utilOpen=[],utilSeq=0,utilCh=null,utilLive=false;
   function showUtil(open){
     if(open){utilSeq++;utilOpen=open}
@@ -190,8 +208,128 @@ body{min-height:100vh}
     setInterval(()=>{if(!utilLive&&!document.hidden)checkUtil()},60000);  // 실시간 연결이 안 될 때만 1분마다
   }
 
+  // 알림 소리: sounds/ 폴더의 파일. 같은 이름으로 파일만 바꾸면 소리가 바뀌어요. timer-1~3 농사 타이머, alert-1~3 거래소 알림.
+  const SND=['알림1','알림2','알림3'],sndBuf={};
+  const sndLoad=f=>sndBuf[f]=sndBuf[f]||fetch(`sounds/${f}.wav`).then(r=>{if(!r.ok)throw r.status;return r.arrayBuffer()}).then(b=>new OfflineAudioContext(1,1,44100).decodeAudioData(b)).catch(e=>{delete sndBuf[f];throw e});
+  // kind: timer·alert, k: 0~2. 울릴 때 늦지 않게 pre로 미리 받아 둬요.
+  const Sound={names:SND,pre:kind=>SND.forEach((_,i)=>sndLoad(`${kind}-${i+1}`).catch(()=>{})),
+    async play(ctx,out,kind,k){const b=await sndLoad(`${kind}-${(SND[k]?k:0)+1}`),o=ctx.createBufferSource();o.buffer=b;o.connect(out);o.start()}};
+
+  // ── 거래소 알림: 모든 페이지에서 안내 카드·소리·윈도우 알림 ──
+  // sale 내 재고가 팔림 → 판 사람(광부·목수만) / stock 재고 올라옴 → 사는 쪽(요리사·연금술사) / req 유틸 재고 요청 → 만드는 직업 / in 유틸 입고 → 쓰는 직업과 요청한 사람
+  // 설정과 '어디까지 알렸는지'는 이 브라우저에만 저장. 볼 수 있는 기록은 서버 권한(RLS)이 정해요.
+  const SK='market-alert-v1',KIND={sale:'판매 완료',stock:'재고 올라옴',req:'재고 요청',in:'유틸 입고'};
+  const JOB6=['농부','어부','광부','목수','요리사','연금술사'],SELLERS=JOB6.slice(0,4),SOLD=['광부','목수'],BUYS={'요리사':['농부','어부'],'연금술사':['광부','목수']};
+  // 유틸 품목을 쓰는 직업. 없는 품목은 모든 직업
+  const USE={'풍요의 비약':'농부','결실의 비약':'농부','물결의 비약':'어부','파도의 비약':'어부','화덕의 비약':'요리사','미식의 비약':'요리사','숲의 비약':'목수','나이테의 비약':'목수','볼칸의 비약':'광부','제련의 비약':'광부','담금질의 비약':'광부'};
+  // 직업 없이 운영자 권한만 있으면 모든 직업의 거래를 받을 수 있어요(처음에는 꺼짐). 직업이 있으면 그 직업 것만.
+  const ownJob=()=>info.roles.some(r=>JOB6.includes(r)),hasR=r=>info.roles.includes(r)||(info.admin&&!ownJob()&&JOB6.includes(r)),alOk=()=>!!sb&&info.member&&!!info.user&&JOB6.some(hasR);
+  const alKinds=()=>!alOk()?[]:Object.keys(KIND).filter(k=>k==='sale'?SOLD.some(r=>info.roles.includes(r)):k==='in'||['요리사','연금술사'].some(hasR));  // 이 사람이 받을 수 있는 종류
+  const alGet=()=>{let s;try{s=JSON.parse(localStorage.getItem(SK))}catch(e){}return {snd:0,vol:60,...s,pg:{...(s&&s.pg)},off:{...(s&&s.off)},u:{...(s&&s.u)}}};
+  const alPut=s=>{try{localStorage.setItem(SK,JSON.stringify(s))}catch(e){}};
+  // 거래소 페이지(농부·어부·광부·목수·유틸)마다 따로 켜고 꺼요. 팔림·재고 올라옴은 그 품목의 직업 페이지, 요청·입고는 유틸 페이지.
+  const CROP=['양파','상추','무','옥수수','애호박','오이','양배추','레몬','고추','토마토','고구마','키위'];  // market.html 의 CROPS 와 같아야 해요
+  const jobOf=i=>/ 심재$/.test(i)?'목수':/^(순수한 |광물$)/.test(i)?'광부':CROP.includes(i)?'농부':'어부';
+  const pgKinds=p=>p==='유틸'?['req','in'].filter(k=>alKinds().includes(k)):[SOLD.includes(p)&&info.roles.includes(p)?'sale':'',Object.keys(BUYS).some(r=>hasR(r)&&BUYS[r].includes(p))?'stock':''].filter(Boolean);
+  const pgOn=(p,s=alGet())=>alOk()&&pgKinds(p).length>0&&(s.pg[p]??ownJob());
+  const alOn=(k,s=alGet())=>!s.off[k]&&alKinds().includes(k)&&(k==='req'||k==='in'?pgOn('유틸',s):SELLERS.some(p=>pgKinds(p).includes(k)&&pgOn(p,s)));
+  let alCh=null,alLive=false,alAt=0,alWk=null,alAc=null,alT=0,alT0=0;
+  const alNote=()=>'Notification' in window?Notification.permission:'none';  // 윈도우 알림 허용 상태
+  // 소리는 울릴 때만 장치를 켜고 바로 꺼요. 화면을 한 번도 안 눌렀으면 브라우저가 소리를 막아요.
+  async function alRing(s=alGet()){
+    if(!s.vol)return;
+    try{if(alAc)alAc.close().catch(()=>{});const c=alAc=new (window.AudioContext||window.webkitAudioContext)();
+      setTimeout(()=>{if(alAc===c){alAc=null;c.close().catch(()=>{})}},6000);
+      if(c.state!=='running')await c.resume();if(alAc!==c)return;
+      const g=c.createGain();g.gain.value=(s.vol/100)**1.6*.6;g.connect(c.destination);await Sound.play(c,g,'alert',s.snd)}catch(e){}
+  }
+  // 알림 하나: {k 종류, item, t 시각, s 덧붙일 말, key 재고 구분}
+  const alUrl=x=>'market.html#'+(x.k==='sale'||x.k==='stock'?`${x.k}=${encodeURIComponent(x.item)}`:'util');
+  const alTitle=L=>`${L.every(x=>x.k===L[0].k)?KIND[L[0].k]:'새 알림'} ${L.length}건`,alSub=x=>[KIND[x.k],x.s].filter(Boolean).join(' · ');
+  // 몽글을 보고 있지 않을 때만 윈도우(폰) 알림
+  async function alPop(L,s){
+    if(alNote()!=='granted'||(!document.hidden&&document.hasFocus()))return;
+    const x=L[L.length-1],one=L.length<2,t=one?`${x.item} ${KIND[x.k]}`:alTitle(L);
+    const o={body:one?x.s||'':L.slice(-3).map(y=>`${y.item} · ${alSub(y)}`).join('\n'),icon:'icons/icon-192.png',tag:x.k+x.item+x.t,silent:!s.vol||!!(navigator.userActivation&&navigator.userActivation.hasBeenActive)};
+    try{const n=new Notification(t,o);n.onclick=()=>{window.focus();n.close();location.href=alUrl(x)}}
+    catch(e){try{(await navigator.serviceWorker.ready).showNotification(t,o)}catch(e2){}}  // 안드로이드는 이 방법만 돼요
+  }
+  function showAlert(){
+    let el=document.querySelector('.dh-sale');const L=alOk()?(alGet().u[info.user.id]||{}).un||[]:[];
+    if(!el){if(!L.length)return;el=document.createElement('div');el.className='dh-sale';el.setAttribute('role','status');document.body.appendChild(el);
+      el.addEventListener('click',e=>{if(!e.target.closest('button,a'))return;const s=alGet(),m=s.u[info.user.id];if(m){m.un=[];alPut(s)}showAlert()})}
+    el.hidden=!L.length;if(!L.length)return;
+    const top=L.slice(-3).reverse(),tm=t=>{const d=new Date(t);return `${d.getMonth()+1}월 ${d.getDate()}일 ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`};
+    el.innerHTML=`<b class="t">${alTitle(L)}</b><ul>${top.map(x=>`<li><b>${esc(x.item)}</b><span>${esc(alSub(x))}</span><small>${tm(x.t)}</small></li>`).join('')}</ul>${L.length>3?`<p>외 ${L.length-3}건</p>`:''}<div><a href="${alUrl(top[0])}">${top[0].k==='sale'?'판매 기록 보기':'거래소에서 보기'}</a><button type="button">확인</button></div>`;
+  }
+  const must=r=>{if(r.error||!r.data)throw r.error||Error('빈 응답');return r.data};
+  // 종류마다: 새로 생긴 것만 골라 m(이 사람의 '어디까지 알렸는지')을 고치는 함수를 돌려줘요. 처음 켠 때는 지난 것은 알리지 않고 여기부터.
+  const FIND={
+    async sale(id,was){
+      let q=sb.from('board_sales').select('id,item,buyer_name,total,sold_at').eq('seller_id',id);if(was.sale!=null)q=q.gt('id',was.sale);
+      const D=must(await q.order('id',{ascending:false}).limit(was.sale!=null?50:1)).reverse();
+      return m=>{const first=m.sale==null;m.sale=Math.max(m.sale||0,...D.map(x=>+x.id));
+        return first?[]:D.filter(x=>SOLD.includes(jobOf(x.item))&&pgOn(jobOf(x.item))).map(x=>({k:'sale',p:jobOf(x.item),item:x.item,t:x.sold_at,s:[x.buyer_name?`구매한 사람 ${x.buyer_name}`:'',x.total!=null?(+x.total).toLocaleString('ko-KR')+'원':''].filter(Boolean).join(' · ')}))};
+    },
+    async stock(id,was){
+      const D=must(await sb.from('board_stock').select('user_id,item,checked_at').gt('level',0)).filter(x=>x.user_id!==id),now=Date.now(),key=x=>x.user_id+'|'+x.item,cur=new Set(D.map(key));
+      // 껐다 바로 다시 켠 것(3분 안)은 다시 알리지 않아요. a 알린 때, g 내려감
+      const isNew=(x,o={})=>{const v=o[key(x)];return !v||(v.g&&now-v.a>18e4)},N=was.stock?D.filter(x=>isNew(x,was.stock)):[];
+      const who={};if(N.length)for(const j of Object.keys(BUYS).filter(hasR).flatMap(r=>BUYS[r]).filter(j=>pgOn(j))){const b=must(await sb.rpc('board_get',{p_job:j}));for(const x of b.stock){const p=b.people.find(p=>p.id===x.user_id);if(p)who[key(x)]=`${j} ${p.nick}`}}
+      return m=>{const o=m.stock||{},first=!m.stock,L=first?[]:N.filter(x=>who[key(x)]&&isNew(x,o)),n={};
+        for(const k in o)if(!cur.has(k)&&now-o[k].a<18e4)n[k]={...o[k],g:1};
+        for(const x of D){const k=key(x);n[k]=L.includes(x)?{a:now}:{a:o[k]?o[k].a:0}}
+        m.stock=n;m.un=m.un.filter(x=>x.k!=='stock'||cur.has(x.key));  // 그 사이 팔린 재고는 카드에서 빼요
+        return L.map(x=>({k:'stock',p:jobOf(x.item),item:x.item,t:x.checked_at,s:who[key(x)],key:key(x)}))};
+    },
+    async util(id,was){
+      const T=()=>sb.from('util_requests').select('id,item,user_id,created_at,done_at');let q=T();if(was.in)q=q.gt('done_at',was.in);
+      const O=must(await T().is('done_at',null).order('id',{ascending:true})),D=must(await q.not('done_at','is',null).order('done_at',{ascending:false}).limit(was.in?50:1)).reverse();
+      return m=>{const L=[],fr=m.req==null,fi=!m.in,mute=m.mute||{};
+        if(!fr&&alOn('req'))for(const x of O)if(x.id>m.req&&x.user_id!==id&&Object.keys(UTIL_OF).some(r=>hasR(r)&&UTIL_OF[r](x.item)))L.push({k:'req',p:'유틸',item:x.item,t:x.created_at,s:''});
+        if(!fi&&alOn('in'))for(const x of D)if(!(Date.now()-mute[x.item]<6e4)&&x.item!=='토트의 비약'&&(x.user_id===id||!USE[x.item]||hasR(USE[x.item])))L.push({k:'in',p:'유틸',item:x.item,t:x.done_at,s:x.user_id===id?'내가 요청한 것':''});
+        m.req=Math.max(m.req||0,...O.map(x=>+x.id));m.in=D.length?D[D.length-1].done_at:m.in||new Date(0).toISOString();
+        m.un=m.un.filter(x=>x.k!=='req'||O.some(o=>o.item===x.item));return L};
+    }};
+  // 창을 여러 개 켜도 소리는 한 번만(잠금), 안내는 모든 창에
+  function checkAlert(only){
+    if(!alOk())return;const id=info.user.id,K=[['sale','sale'],['stock','stock'],['util','req'],['util','in']].filter(([f,k])=>(!only||f===only)&&alOn(k)).map(x=>x[0]);
+    if(!only)alAt=Date.now();if(!K.length)return;
+    const run=async()=>{
+      const rs=[...info.roles].sort().join(),old=alGet().u[id]||{},same=old.r===rs,was=same?old:{},F=[];  // 직업이 바뀌면 지난 것이 한꺼번에 뜨지 않게 처음부터
+for(const f of new Set(K))try{F.push(await FIND[f](id,was))}catch(e){}
+      const s=alGet();if(!F.length)return;
+      const m=s.u[id]=same?{...s.u[id],r:rs}:{r:rs,un:old.un||[]};m.un=m.un||[];const L=F.flatMap(f=>f(m)).sort((a,b)=>new Date(a.t)-new Date(b.t));
+      m.un=[...m.un,...L].slice(-50);alPut(s);showAlert();if(L.length){alRing(s);alPop(L,s)}
+    };
+    const go=()=>navigator.locks?navigator.locks.request(SK,run):run(),act=navigator.userActivation;
+    // 한 번도 안 누른 창은 소리를 못 내니, 소리 낼 수 있는 창이 먼저 알리게 조금 기다려요
+    return (act&&!act.hasBeenActive?new Promise(r=>setTimeout(r,400)).then(go):Promise.resolve(go())).catch(()=>{});
+  }
+  // 재고는 여러 개를 이어서 켜는 일이 많아서, 4초 동안 조용해지면(길어도 15초) 한 번에 알려요
+  const stockKick=()=>{const n=Date.now();alT0=alT0||n;clearTimeout(alT);alT=setTimeout(()=>{alT0=0;checkAlert('stock')},Math.max(0,Math.min(4000,alT0+15e3-n)))};
+  function watchAlert(){
+    showAlert();if(!Object.keys(KIND).some(k=>alOn(k)))return;
+    Sound.pre('alert');checkAlert();if(alCh||!sb.channel)return;const K=alKinds();
+    alCh=sb.channel('market-alert').on('postgres_changes',{event:'*',schema:'public',table:'util_requests'},()=>checkAlert('util'));
+    if(K.includes('sale'))alCh.on('postgres_changes',{event:'INSERT',schema:'public',table:'board_sales'},()=>checkAlert('sale'));
+    if(K.includes('stock'))alCh.on('postgres_changes',{event:'*',schema:'public',table:'board_stock'},stockKick);
+    alCh.subscribe(s=>{const was=alLive;alLive=s==='SUBSCRIBED';if(alLive&&!was)checkAlert()});
+    // 창이 뒤에 있으면 실시간 연결이 끊길 수 있어서, 연결이 없으면 1분, 있어도 5분마다 한 번 확인. 뒤에서도 안 늦게 별도 일꾼(Worker)이 재요.
+    const tick=()=>{if(!alLive||Date.now()-alAt>29e4)checkAlert()};
+    if(!alWk)try{const u=URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),60000)'],{type:'text/javascript'}));alWk=new Worker(u);alWk.onmessage=tick;URL.revokeObjectURL(u)}catch(e){alWk=setInterval(tick,60000)}
+  }
+  addEventListener('storage',e=>{if(e.key===SK)showAlert()});
+  // 거래소 페이지마다 있는 알림 설정에서 써요. 껐다 켜면 그 사이 것은 알리지 않아요.
+  const Alert={names:KIND,kinds:pgKinds,on:pgOn,get:alGet,ok:alOk,note:alNote,ring:()=>alRing(),
+    use:USE,uses:()=>Object.keys(USE).filter(i=>hasR(USE[i])),
+    set(v){alPut({...alGet(),...v})},
+    page(p,on){const s=alGet(),m=info.user&&s.u[info.user.id];s.pg[p]=on;if(m){if(on)for(const k of p==='유틸'?['req','in']:['sale','stock'])delete m[k];m.un=(m.un||[]).filter(x=>x.p!==p)}alPut(s);showAlert();if(on)watchAlert()},
+    kind(k,on){const s=alGet(),m=info.user&&s.u[info.user.id];s.off[k]=!on;if(m){if(on)delete m[k];m.un=(m.un||[]).filter(x=>x.k!==k)}alPut(s);showAlert();if(on)checkAlert()},
+    mute(item){const s=alGet(),id=info.user&&info.user.id;if(!id||!s.u[id])return;s.u[id].mute={[item]:Date.now()};alPut(s)}};  // 내가 방금 넣은 재고는 나에게 알리지 않아요
+
   function nav(){
-    injectCss();village();watchUtil();
+    injectCss();village();watchUtil();watchAlert();
     for(const a of document.querySelectorAll('.dh-menu a[data-need]'))a.classList.toggle('ok',can(a.dataset.need));
     const w=document.querySelector('.dh-me');if(!w||!sb)return;w.classList.toggle('lo',!info.user);
     if(info.user){
@@ -226,5 +364,5 @@ body{min-height:100vh}
   if(sb)sb.auth.onAuthStateChange((_e,s)=>{const u=s?s.user:null;if((u&&u.id)===(info.user&&info.user.id))return;
     setTimeout(async()=>{await refresh();nav();subs.forEach(f=>{try{f(info)}catch(e){}})},0)});
 
-  window.Auth={__v:1,sb,ready,info:()=>info,can,login,logout,gate,nav,face,noface:NOFACE,deco:Deco,utilAlert:showUtil,onChange:f=>subs.push(f),esc,nameOf};
+  window.Auth={__v:1,sb,ready,info:()=>info,can,login,logout,gate,nav,face,faceOk,faceErr,noface:NOFACE,deco:Deco,utilAlert:showUtil,alert:Alert,sound:Sound,onChange:f=>subs.push(f),esc,nameOf};
 })();

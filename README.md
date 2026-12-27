@@ -11,5 +11,6 @@
 - `admin.html` — 운영자 페이지
 - `config.js` — Supabase 주소와 공개 키
 - `auth.js` — 공통 로그인·권한 처리, 헤더·메뉴·푸터
+- `sounds/` — 알림 소리 (timer-1~3 농사 타이머, alert-1~3 거래소 알림)
 - `img/` — 헤더·푸터·계산기 상단 그림
 - `fonts/do-hyeon-site.woff2` — 제목 글꼴 (사이트에 쓰이는 글자만)
