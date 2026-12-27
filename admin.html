@@ -66,6 +66,14 @@ td.id{font-variant-numeric:tabular-nums;color:var(--mute);font-size:14px;white-s
 .file b{font-size:17px}
 .file label.up{display:inline-flex;align-items:center;justify-content:center;min-height:40px;border-radius:9px;background:var(--acc);color:#fff;font-weight:700;font-size:14px;cursor:pointer;width:max-content;padding:0 14px}
 .file input{position:absolute;opacity:0;width:1px;height:1px}
+/* 디스코드 연결 */
+#dcSec.folded #dc{display:none}#dcSec h2{margin:0}
+#dc{margin-top:12px;display:grid;gap:14px}#dc p{margin:0}
+.dcr{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.dcr label,.dcd{display:grid;gap:4px;font-size:14px;font-weight:700}
+#dc select{font:inherit;font-weight:400;font-size:15px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:9px;min-height:42px;padding:0 10px;width:100%}
+.dcd{max-width:520px}.dcp{display:grid;gap:12px;background:var(--card);border-radius:12px;padding:14px}.dcp>.role{width:max-content;font-weight:700}.dcb{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#dc .err{white-space:pre-line}
 /* 사이트 꾸미기 */
 .deco{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-top:10px}
 .slot{background:var(--card);border-radius:12px;padding:14px;display:grid;gap:10px;align-content:start}
@@ -99,7 +107,7 @@ td.id{font-variant-numeric:tabular-nums;color:var(--mute);font-size:14px;white-s
 <body>
 <nav class="sitenav"><div class="in"><a class="home" href="./">기린서버 생활 계산기</a><a href="enhance.html">강화 기대값</a><a href="market.html" data-need="member">거래소</a><a href="cooking.html" data-need="요리사">요리</a><a href="alchemy.html" data-need="연금술사">연금술</a><a href="admin.html" data-need="운영자" aria-current="page">운영자</a></div></nav>
 <header class="band top"><div class="wrap">
-  <h1>운영자 페이지<span class="ver" style="font:500 14px/1 'Noto Sans KR',system-ui,sans-serif;opacity:.7;margin-left:10px;vertical-align:baseline;white-space:nowrap;letter-spacing:0">Ver.1.1.0</span></h1>
+  <h1>운영자 페이지<span class="ver" style="font:500 14px/1 'Noto Sans KR',system-ui,sans-serif;opacity:.7;margin-left:10px;vertical-align:baseline;white-space:nowrap;letter-spacing:0">Ver.1.2.0</span></h1>
 </div></header>
 <div id="gate"></div>
 <div id="app" hidden>
@@ -122,6 +130,10 @@ td.id{font-variant-numeric:tabular-nums;color:var(--mute);font-size:14px;white-s
   </form>
   <p class="small err" id="aErr" role="alert"></p>
   <div class="scroll"><table><thead><tr><th style="width:15%">이름</th><th style="width:15%">마크 닉네임</th><th>디스코드 ID</th><th>권한</th><th></th></tr></thead><tbody id="mem"></tbody></table></div>
+</div></section>
+<section class="band" id="dcSec"><div class="wrap">
+  <h2><button type="button" class="foldbtn" data-sec="dc" aria-expanded="true">디스코드 연결 <span class="cnt" id="dcCnt"></span><span class="chev" aria-hidden="true"></span></button></h2>
+  <div id="dc" aria-live="polite"></div>
 </div></section>
 <section class="band" id="decoSec"><div class="wrap">
   <h2><button type="button" class="foldbtn" data-sec="deco" aria-expanded="false">사이트 꾸미기<span class="chev" aria-hidden="true"></span></button></h2>
@@ -174,6 +186,35 @@ async function loadReq(){
   $('req').innerHTML=error?`<p class="small err">${esc(friendly(error))}</p>`:L.length?L.map(u=>`<div><div class="rqh"><span><b>${esc(u.name||'이름 없음')}</b> <span class="small">${esc(u.discord_id)}</span></span><span class="bts"><button type="button" class="ghost" data-block="${esc(u.discord_id)}" data-nm="${esc(u.name||'')}">권한 없음</button><button type="button" data-addreq="${esc(u.discord_id)}" data-nm="${esc(u.name||'')}">명단에 추가</button></span></div><div class="rqr" aria-label="부여할 역할">${roleBoxes([])}</div></div>`).join(''):'<p class="small">없음</p>';
 }
 // 권한 없음: 마을 사람이 아닌 사용자. 신규 유저 목록에 다시 뜨지 않고, 공개 계산기(강화 기대값)만 써요.
+// ══ 디스코드 연결 ══ 채널·역할 만들기와 글 올리기는 Supabase Edge Function 'discord'가 해요
+const DJ=['농부','어부','광부','목수','요리사','연금술사'];let dcT=0;
+const dcPick=()=>({on:$('dcpOn').checked,channel:$('dcpCh').value,smith:$('dcpSm').value,ask:[...document.querySelectorAll('#dc [data-ask]:checked')].map(i=>i.dataset.ask)});
+async function loadDc(wait=0){
+  clearTimeout(dcT);const {data:d,error}=await sb.rpc('discord_admin_get'),el=$('dc');
+  if(error||!d){$('dcCnt').textContent='';el.innerHTML=`<p class="small">${error&&!/discord_admin_get|function|schema cache/i.test(error.message||'')?esc(friendly(error)):'아직 준비 전. Supabase SQL Editor에서 discord.sql 실행 필요.'}</p>`;return}
+  const busy=d.checking||d.setup,i=d.info||{},R=i.roles||[],late=busy&&!wait,keep={};for(const j of DJ){const s=$('dcr-'+j);if(s&&wait)keep[j]=s.value}
+  $('dcCnt').textContent=d.on?'켜짐':'꺼짐';
+  const pick=j=>{if(keep[j]!=null)return keep[j];if((d.roles||{})[j])return d.roles[j];const L=R.filter(r=>r.name.includes(j==='연금술사'?'연금술':j)),x=L.find(r=>r.name===j)||(L.length===1?L[0]:null);return x?x.id:''};
+  // 처음에는 이름에 '직업역할'이 들어간 채널과 '대장장이' 역할을 골라 두고, 요리사·연금술사는 승인으로 시작
+  const C=i.channels||[],pk=wait&&$('dcpOn')?dcPick():{on:false,ask:['요리사','연금술사'],...d.pick},one=(L,t)=>{const x=L.filter(y=>y.name.includes(t));return x.length===1?x[0].id:''};
+  const pc=pk.channel??one(C,'직업역할'),ps=pk.smith??one(R,'대장장이'),opt=(L,v)=>L.map(x=>`<option value="${esc(x.id)}"${x.id===v?' selected':''}>${esc(x.name)}</option>`).join('');
+  const bad=[i.error,(i.lack||[]).length?`봇에게 없는 권한: ${i.lack.join(', ')}`:'',d.on&&d.last_error!==i.error?d.last_error:'',late?"응답 없음. Edge Function 이름이 discord인지, 'Verify JWT'가 꺼져 있는지 확인 필요.":''].filter(Boolean);
+  const low=R.length?DJ.map(j=>R.find(r=>r.id===pick(j))).filter(r=>r&&!r.ok).map(r=>r.name):[];
+  if(low.length)bad.push(`봇보다 위에 있는 역할: ${low.join(', ')}. 디스코드 서버 설정 → 역할에서 봇을 더 위로 옮긴 뒤 다시 확인 필요.`);
+  const diff=d.diff||[];
+  el.innerHTML=`<p class="small">${i.guild?`서버 <b>${esc(i.guild)}</b> · 봇 ${esc(i.bot||'')} · 확인 ${new Date(i.at).toLocaleString('ko-KR')}`:busy&&!late?'연결 확인 중…':'봇을 서버에 초대하고 토큰을 넣은 뒤 연결 확인.'}${d.on&&d.last_run?` · 마지막 동작 ${new Date(d.last_run).toLocaleTimeString('ko-KR')}`:''}</p>
+  ${bad.length?`<p class="small err" role="alert">${esc([...new Set(bad)].join('\n'))}</p>`:''}
+  ${R.length?`<div class="dcr">${DJ.map(j=>`<label>${j}<select id="dcr-${j}"><option value="">새로 만들기</option>${R.map(r=>`<option value="${esc(r.id)}"${pick(j)===r.id?' selected':''}>${esc(r.name)}</option>`).join('')}</select></label>`).join('')}</div>
+  <label class="dcd">역할 맞추기<select id="dcDir"><option value="both"${d.dir==='both'?' selected':''}>양쪽 (디스코드에서 바꿔도 사이트에 반영)</option><option value="site"${d.dir==='site'?' selected':''}>사이트에서 디스코드로만</option></select></label>
+  <p class="small">양쪽으로 켜면 디스코드에서 역할을 줄 수 있는 사람이 사이트 직업 권한도 줄 수 있음. 직업 역할을 누구나 직접 고르는 서버라면 '사이트에서 디스코드로만' 권장.</p>
+  <div class="dcp"><label class="role"><input type="checkbox" id="dcpOn"${pk.on?' checked':''}>직업 고르기 버튼 사용</label>
+  <p class="small">채널에 버튼 글을 올림. 누르면 디스코드 역할과 사이트 권한이 같이 바뀜. 마을 명단에 있는 사람만 사용 가능.</p>
+  <div class="dcr"><label>버튼을 올릴 채널<select id="dcpCh"><option value="">고르기</option>${opt(C,pc)}</select></label><label>대장장이 역할<select id="dcpSm"><option value="">사용 안 함</option>${opt(R,ps)}</select></label></div>
+  <div class="small">운영자 승인이 필요한 직업</div><div class="roles">${DJ.map(j=>`<label class="role"><input type="checkbox" data-ask="${j}"${(pk.ask||[]).includes(j)?' checked':''}>${j}</label>`).join('')}</div></div>`:''}
+  <div class="dcb">${R.length?`<button type="button" data-dc="on"${busy&&!late?' disabled':''}>${d.on?'저장하고 다시 맞추기':'시작'}</button>`:''}<button type="button" class="ghost" data-dc="check"${busy&&!late?' disabled':''}>연결 확인</button>${d.on?'<button type="button" class="ghost" data-dc="off">끄기</button>':''}${busy&&!late?'<span class="small">작업 중…</span>':''}</div>
+  ${diff.length?`<p class="small">사이트와 디스코드가 다른 역할 (처음 맞출 때는 자동으로 빼지 않음): ${diff.map(x=>`${esc(x.name)} ${x.job} ${x.site?'사이트에만':'디스코드에만'}`).join(' · ')}</p>`:''}`;
+  if(busy&&wait)dcT=setTimeout(()=>loadDc(wait-1),1500);
+}
 async function loadBlocked(){
   const {data,error}=await sb.rpc('blocked_users');const L=error?[]:(data||[]);
   $('blkCnt').textContent=error?'':`(${L.length}명)`;
@@ -238,7 +279,7 @@ async function addMember(id,name,roles,mc){
 
 // 접기: 마을 인원은 기본 펼침(접어도 운영자는 계속 보임), 사이트 꾸미기·권한 없음은 기본 접힘. 브라우저에 기억해요.
 let FOLD={mem:false,deco:true,blk:true};try{FOLD={...FOLD,...JSON.parse(localStorage.getItem('admin-fold')||'{}')}}catch(e){}
-const applyFold=()=>{for(const k of ['mem','deco','blk']){$(k+'Sec').classList.toggle('folded',!!FOLD[k]);const b=document.querySelector(`.foldbtn[data-sec="${k}"]`);if(b)b.setAttribute('aria-expanded',!FOLD[k])}};
+const applyFold=()=>{for(const k of ['mem','dc','deco','blk']){$(k+'Sec').classList.toggle('folded',!!FOLD[k]);const b=document.querySelector(`.foldbtn[data-sec="${k}"]`);if(b)b.setAttribute('aria-expanded',!FOLD[k])}};
 function wire(){
   applyFold();
   for(const b of document.querySelectorAll('.foldbtn[data-sec]'))b.addEventListener('click',()=>{FOLD[b.dataset.sec]=!FOLD[b.dataset.sec];try{localStorage.setItem('admin-fold',JSON.stringify(FOLD))}catch(e){}applyFold()});
@@ -254,10 +295,14 @@ function wire(){
   $('mem').addEventListener('change',async e=>{const t=e.target;
     if(t.dataset.r&&t.dataset.k){
       const m=members.find(x=>x.discord_id===t.dataset.k);if(!m)return;
-      const roles=ROLES.filter(r=>r===t.dataset.r?t.checked:(m.roles||[]).includes(r));
+      // 디스코드에서 바뀐 역할을 지우지 않게, 지금 저장된 권한을 다시 받아 누른 것만 바꿔요
+      const now=await sb.from('members').select('*').eq('discord_id',m.discord_id);
+      if(now.error){t.checked=!t.checked;toast(friendly(now.error),1);return}
+      const cur=((now.data||[]).find(x=>x.discord_id===m.discord_id)||m).roles||[];
+      const roles=ROLES.filter(r=>r===t.dataset.r?t.checked:cur.includes(r));
       const {error}=await sb.from('members').update({roles}).eq('discord_id',m.discord_id);
       if(error){t.checked=!t.checked;toast(friendly(error),1);return}
-      m.roles=roles;{const tr=t.closest('tr');if(tr)tr.classList.toggle('adm',roles.includes('운영자'))}toast(`${m.name||m.discord_id}: ${roles.length?roles.join('·'):'권한 없음'}`);
+      m.roles=roles;for(const i of t.closest('.roles').querySelectorAll('input[data-r]'))i.checked=roles.includes(i.dataset.r);{const tr=t.closest('tr');if(tr)tr.classList.toggle('adm',roles.includes('운영자'))}toast(`${m.name||m.discord_id}: ${roles.length?roles.join('·'):'권한 없음'}`);
     }else if(t.dataset.mc){
       const v=t.value.trim(),m=members.find(x=>x.discord_id===t.dataset.mc);
       const {error}=await sb.from('members').update({mc_name:v||null}).eq('discord_id',t.dataset.mc);
@@ -269,6 +314,10 @@ function wire(){
       toast(error?friendly(error):'이름 저장 완료.',!!error);
     }
   });
+  $('dc').addEventListener('click',async e=>{const b=e.target.closest('button[data-dc]');if(!b)return;const k=b.dataset.dc;b.disabled=true;
+    const {error}=k==='check'?await sb.rpc('discord_admin_check'):await sb.rpc('discord_admin_set',{p_on:k==='on',p_dir:$('dcDir').value,p_roles:Object.fromEntries(DJ.map(j=>[j,$('dcr-'+j).value])),p_pick:dcPick()});
+    if(error){b.disabled=false;toast(friendly(error),1);return}
+    toast(k==='check'?'연결 확인 중…':k==='on'?'디스코드 채널과 역할 맞추는 중…':'디스코드 연동 끔.');loadDc(k==='off'?0:40)});
   $('blk').addEventListener('click',async e=>{
     const u=e.target.closest('[data-unblock]');if(u){u.disabled=true;const {error}=await sb.rpc('unblock_user',{p_id:u.dataset.unblock});
       if(error){u.disabled=false;toast(friendly(error),1);return}toast('신규 유저로 되돌림.');loadReq();loadBlocked();return}
@@ -303,7 +352,7 @@ async function init(){
   if(!A)return;
   await A.ready;
   if(!sb){$('gate').innerHTML='<p class="small" style="text-align:center;padding:40px 16px">config.js에 Supabase 주소와 키 입력 필요 (미입력 시 운영자 페이지 이용 불가).</p>';return}
-  const show=async()=>{const ok=A.gate($('gate'),'운영자','운영자 페이지');$('app').hidden=!ok;if(ok){$('gate').innerHTML='';await Promise.all([loadMembers(),loadReq(),loadBlocked(),loadFiles(),loadDecoForm()])}};
+  const show=async()=>{const ok=A.gate($('gate'),'운영자','운영자 페이지');$('app').hidden=!ok;if(ok){$('gate').innerHTML='';await Promise.all([loadMembers(),loadReq(),loadBlocked(),loadFiles(),loadDecoForm(),loadDc()])}};
   wire();wireDeco();await show();A.onChange(show);
 }
 init();

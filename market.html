@@ -56,6 +56,7 @@ table.ht{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric
 .ntc textarea{width:100%;min-height:96px;font:inherit;font-size:15px;padding:8px 10px;border-radius:10px;resize:vertical}
 .ntc .nb{display:flex;align-items:center;gap:8px;margin-top:8px}.ntc .nb .meta{margin-right:auto}
 .ntc .err{margin:6px 0 0}
+.ntc .ntd{display:flex;align-items:flex-start;gap:8px;margin-top:10px;font-size:15px;cursor:pointer}.ntc .ntd[hidden]{display:none}.ntc .ntd input{width:18px;height:18px;margin:2px 0 0;flex:none}.ntc .ntd small{display:block;color:var(--mute);font-size:13px}
 .gate{max-width:560px;margin:8px auto 24px;background:var(--card);border-radius:16px;padding:28px 24px;text-align:center}
 .gate h2{font-size:30px;margin-bottom:10px}
 .gate p{margin:0 0 16px;color:var(--mute)}
@@ -198,7 +199,7 @@ body.ftpip{margin:0;background:#fffaf0;overflow:hidden}.ftpip .ft{border:0;borde
 <nav class="sitenav"><div class="in"><a class="home" href="./">기린서버 생활 계산기</a><a href="enhance.html">강화 기대값</a><a href="market.html" data-need="member" aria-current="page">거래소</a><a href="cooking.html" data-need="요리사">요리</a><a href="alchemy.html" data-need="연금술사">연금술</a><a href="admin.html" data-need="운영자">운영자</a></div></nav>
 <header class="band top"><div class="wrap">
   <div>
-    <h1>거래소<span class="ver" style="font:500 14px/1 'Noto Sans KR',system-ui,sans-serif;opacity:.7;margin-left:10px;vertical-align:baseline;white-space:nowrap;letter-spacing:0">Ver.2.2.0</span></h1>
+    <h1>거래소<span class="ver" style="font:500 14px/1 'Noto Sans KR',system-ui,sans-serif;opacity:.7;margin-left:10px;vertical-align:baseline;white-space:nowrap;letter-spacing:0">Ver.2.3.0</span></h1>
     <p id="mkDesc"></p>
   </div>
 </div></header>
@@ -627,7 +628,8 @@ document.addEventListener('click',async e=>{
 });
 
 // 공지: 직업 칸마다 하나씩. 쓰기는 사는 쪽(요리 재료는 요리사, 연금 재료는 연금술사)과 운영자만.
-let notices={},ntcEdit=false,ntcDraft=null;
+let notices={},ntcEdit=false,ntcDraft=null,dcOn=null,dcTell=true;  // dcOn: 디스코드 연동 켜짐, dcTell: '디스코드에도 알리기'
+const askDc=async()=>{const {data}=await sb.rpc('discord_on');dcOn=data===true;const l=$('ntcDL');if(l)l.hidden=!dcOn};
 const nBuyer=()=>BUYER[TAB];
 const canWriteNotice=()=>has(nBuyer())||I().roles.includes('운영자');
 const canSeeNotice=j=>canWriteNotice()||I().roles.includes(j);
@@ -642,17 +644,18 @@ function renderNotice(){
     el.innerHTML=`<div class="ntc edit"><div class="nh"><b>${nBuyer()} 공지 · ${j}</b><span class="meta">${j} 권한이 있는 사람과 ${nBuyer()}만 열람 가능</span></div>
       <textarea id="ntcT" maxlength="500" rows="4" placeholder="${TAB==='연금'?'예: 순수한 다이아몬드 우선 구매.':'예: 양파 셜커 단위로 구매. 재고가 쌓이면 순서대로 등록 바람!'}">${esc(ntcDraft??body)}</textarea>
       <div class="nb"><span class="meta" id="ntcC"></span><button type="button" class="ghost sm" id="ntcX">취소</button><button type="button" class="sm" id="ntcS">저장</button></div>
+      <label class="ntd" id="ntcDL"${dcOn?'':' hidden'}><input type="checkbox" id="ntcD"${dcTell?' checked':''}><span>디스코드에도 알리기 <small>끄면 알림 없이 디스코드의 마지막 공지 글만 수정</small></span></label>
       <p class="small err" id="ntcErr" role="alert"></p><p class="small" style="margin:0">내용을 모두 지우고 저장 시 공지 내림.</p></div>`;
     const t=$('ntcT'),cnt=()=>$('ntcC').textContent=`${t.value.length}/500`;cnt();
-    t.oninput=()=>{ntcDraft=t.value;cnt()};
-    $('ntcX').onclick=()=>{ntcEdit=false;ntcDraft=null;renderNotice()};
+    t.oninput=()=>{ntcDraft=t.value;cnt()};$('ntcD').onchange=e=>{dcTell=e.target.checked};askDc();
+    $('ntcX').onclick=()=>{ntcEdit=false;ntcDraft=null;dcTell=true;renderNotice()};
     $('ntcS').onclick=async()=>{
       const b=$('ntcS');b.disabled=true;$('ntcErr').textContent='';
-      const {error}=await sb.rpc('set_notice',{p_job:j,p_body:t.value});
+      const {error}=await sb.rpc(dcOn&&!dcTell?'set_notice_quiet':'set_notice',{p_job:j,p_body:t.value});
       b.disabled=false;
       if(error){$('ntcErr').textContent=/set_notice|function|schema cache/i.test(error.message||'')?'공지 기능 사용 시 Supabase에서 supabase.sql 재실행 필요.':friendly(error);return}
       notices[j]={...(notices[j]||{}),job:j,body:t.value.trim(),updated_at:new Date().toISOString(),updated_name:I().mcName||I().name};
-      ntcEdit=false;ntcDraft=null;renderNotice();
+      ntcEdit=false;ntcDraft=null;dcTell=true;renderNotice();
     };
     t.focus();return;
   }
