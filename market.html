@@ -159,10 +159,14 @@ table.ht{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric
 .ft .sum{font-size:14px;font-weight:700;color:#256b10;font-variant-numeric:tabular-nums}
 .ftout{display:flex;flex-wrap:wrap;align-items:center;gap:12px;background:var(--card);border-radius:12px;padding:14px 16px}
 body.ftpip{margin:0;background:#fffaf0;overflow:hidden}.ftpip .ft{border:0;border-radius:0;height:100vh;display:flex;flex-direction:column}
-.ftpip .ft .hd,.ftpip .ft .se{display:none!important}.ftpip .ft .sc{display:flex!important;flex:1;min-height:0;padding:8px 8px 0;background-size:max(100%,360px) auto}
-.ftpip .ft .tb{gap:4px}.ftpip .ft .tb button{min-height:44px;font-size:14px;border-radius:8px}.ftpip .ft .tb small{font-size:11px}
-.ftpip .ft .st{margin:6px 0 4px;font-size:13px;min-height:19px}.ftpip .ft .tm svg{height:44px}.ftpip .ft .go{margin-top:12px}.ftpip .ft .go .p{min-height:42px;min-width:110px;font-size:16px}.ftpip .ft .go .z{min-height:38px;padding:0 12px}
-.ftpip .ft .al{font-size:14px;padding:4px 8px}
+.ftpip .ft .hd{display:none!important}.ftpip .ft .sc{display:flex!important;flex:1;min-height:0;padding:6px 8px 0;background-size:max(100%,360px) auto}
+.ftpip .ft .tb{gap:4px}.ftpip .ft .tb button{min-height:40px;padding:2px;font-size:14px;border-radius:8px}.ftpip .ft .tb small{font-size:11px}
+.ftpip .ft .st{margin:3px 0 2px;font-size:13px;line-height:18px;min-height:18px}.ftpip .ft .tm svg{height:40px}.ftpip .ft .go{margin-top:10px}.ftpip .ft .go .p{min-height:36px;min-width:110px;font-size:16px}.ftpip .ft .go .z{min-height:34px;padding:0 12px}
+/* 작은 창 맨 아래 한 줄: 대기 시간과 자동 반복만 */
+.ftpip .ft .se{display:flex!important;flex:none;flex-direction:row;justify-content:space-between;align-items:center;gap:8px;border:0;border-top:1.5px solid #dfdcca;padding:4px 10px;background:var(--fp)}
+.ftpip .ft .se .sn,.ftpip .ft .se .vo,.ftpip .ft .se small{display:none}.ftpip .ft .rw{padding:0;border:0;gap:7px}.ftpip .ft .rw b{font-size:13px;white-space:nowrap}
+.ftpip .ft .sp button{width:32px;min-height:32px;font-size:18px}.ftpip .ft .sp input{width:42px;min-height:32px;font-size:14px}.ftpip .ft .sws{min-height:32px;padding:0}
+.ftpip .ft .al{font-size:14px;padding:2px 8px;min-height:32px;box-sizing:border-box}.ftpip .ft .al button{min-height:28px}
 @media(prefers-reduced-motion:no-preference){.ft .al.hit{animation:fthit .5s 6 alternate}@keyframes fthit{to{background:#ffc93c}}}
 @media(max-width:820px){.ft{grid-template-columns:minmax(0,1fr)}.ft .se{border-left:0;border-top:1.5px solid #dfdcca}}
 @media(max-width:480px){.ft .hd{padding:10px;gap:8px}.ft .hd h2{font-size:21px}.ft .hd .r{gap:6px}.ft .hd .r button{padding:0 9px}.ft .sc{padding:10px 10px 0}.ft .tb{gap:5px}.ft .tb button{font-size:15px}.ft .tb small{font-size:12px}.ft .tm svg{height:56px}}
@@ -185,7 +189,7 @@ body.ftpip{margin:0;background:#fffaf0;overflow:hidden}.ftpip .ft{border:0;borde
 <nav class="sitenav"><div class="in"><a class="home" href="./">기린서버 생활 계산기</a><a href="enhance.html">강화 기대값</a><a href="market.html" data-need="member" aria-current="page">거래소</a><a href="cooking.html" data-need="요리사">요리</a><a href="alchemy.html" data-need="연금술사">연금술</a><a href="admin.html" data-need="운영자">운영자</a></div></nav>
 <header class="band top"><div class="wrap">
   <div>
-    <h1>거래소<span class="ver" style="font:500 14px/1 'Noto Sans KR',system-ui,sans-serif;opacity:.7;margin-left:10px;vertical-align:baseline;white-space:nowrap;letter-spacing:0">Ver.2.1.0</span></h1>
+    <h1>거래소<span class="ver" style="font:500 14px/1 'Noto Sans KR',system-ui,sans-serif;opacity:.7;margin-left:10px;vertical-align:baseline;white-space:nowrap;letter-spacing:0">Ver.2.1.1</span></h1>
     <p id="mkDesc"></p>
   </div>
 </div></header>
